@@ -1,0 +1,256 @@
+{
+  "provider": "Lichess public master-game records",
+  "retrieved": "2026-11-23",
+  "queries": "Published opening routes only; no learner PGN sent.",
+  "note": "Only factual game metadata/mainline moves retained. Provider comments, variations and evaluations are omitted. reviewPlies are ungraded search priorities; only independently qualified local evidence can assign a grade.",
+  "files": [
+    {
+      "file": "06wNUWaA.pgn",
+      "source": "https://lichess.org/06wNUWaA",
+      "exportUrl": "https://lichess.org/game/export/06wNUWaA",
+      "sha256": "ae979ef58d8864b32a619c935bcdfc033ad592043a860209d93725372c5dc83c",
+      "originalSha256": "2981fd7a630ba4e76cc9e350a03223f9d291f9277a4d36e79cbacd4d95c2dbec"
+    },
+    {
+      "file": "pVFMabJd.pgn",
+      "source": "https://lichess.org/pVFMabJd",
+      "exportUrl": "https://lichess.org/game/export/pVFMabJd",
+      "sha256": "5483b1a0d763631db6b130a02cbbe2cf3def0c5c84c7b4236489ee8c0ec70372",
+      "originalSha256": "e3bae1782103a39e8f5d559d95347eed266c2d309caae7f9637eab153deeb012"
+    },
+    {
+      "file": "d9myRMmz.pgn",
+      "source": "https://lichess.org/d9myRMmz",
+      "exportUrl": "https://lichess.org/game/export/d9myRMmz",
+      "sha256": "e2ff1a10e7350ed6a6699cd9d1d5097acd8aa0ae686f5f2ace38a591746fef27",
+      "originalSha256": "a5aa7b09ab363b71e934d94c50295cb671b14d141ef351a236254c8e192ea64f"
+    },
+    {
+      "file": "ON1fDIgo.pgn",
+      "source": "https://lichess.org/ON1fDIgo",
+      "exportUrl": "https://lichess.org/game/export/ON1fDIgo",
+      "sha256": "c857f1ff8a3ef7a1dff43471a44d2296cd18faccab86d945f6a1b39ecc320a3d",
+      "originalSha256": "b2ad7b2099a756e2985c20e8aae441a530da0fb184f417d652c0cd3d3cc40c63"
+    },
+    {
+      "file": "V2e6X8M1.pgn",
+      "source": "https://lichess.org/V2e6X8M1",
+      "exportUrl": "https://lichess.org/game/export/V2e6X8M1",
+      "sha256": "d6d50b019366efba322aa5c01c0fb50007f006546b85cb0b576db5d7467e04ee",
+      "originalSha256": "039002fb569cefe1b8dd9df782a5a7c143bbb1b50d6f45acbbbff7689e57116a"
+    },
+    {
+      "file": "LtaxEabX.pgn",
+      "source": "https://lichess.org/LtaxEabX",
+      "exportUrl": "https://lichess.org/game/export/LtaxEabX",
+      "sha256": "8b7efca110efeba160ae35b186d3be09e0554a72fcc211b8cb1879d8f23dd832",
+      "originalSha256": "989244f83bf154fdf035ef486e49931df277fca7d827c955b22d033502e0369b"
+    },
+    {
+      "file": "w8Wa9xDZ.pgn",
+      "source": "https://lichess.org/w8Wa9xDZ",
+      "exportUrl": "https://lichess.org/game/export/w8Wa9xDZ",
+      "sha256": "528de18646b472b1f3fc33adb9c4df62b4ef82e8527fdcf45bf71108b30e5d74",
+      "originalSha256": "0df223d72d0686b04ce0409d4301144b17367880856f34013a53b9d660fcb9f2"
+    },
+    {
+      "file": "UayafTnB.pgn",
+      "source": "https://lichess.org/UayafTnB",
+      "exportUrl": "https://lichess.org/game/export/UayafTnB",
+      "sha256": "601218ae7963bc6be2d2d96744d82e1f1273a8ca52772b1fa86d1b07bf8b13ec",
+      "originalSha256": "fe4066171b4f74c1b212c517ec0c06c2cc2131431bd1c0bf3a38d7a355fd6a43"
+    },
+    {
+      "file": "SirnWkMC.pgn",
+      "source": "https://lichess.org/SirnWkMC",
+      "exportUrl": "https://lichess.org/game/export/SirnWkMC",
+      "sha256": "3dde62e43555dd0ff4653474c50271316b4de3148ce9d8302445a65833a14758",
+      "originalSha256": "5cefb86b2362f4e0311ca65d3b8276c0aef316e2bb77ab491a9665c373c115bc"
+    },
+    {
+      "file": "ezRQfr7f.pgn",
+      "source": "https://lichess.org/ezRQfr7f",
+      "exportUrl": "https://lichess.org/game/export/ezRQfr7f",
+      "sha256": "0f45c1846bf0ddefbbd026c0e94366b6b40aa91f192625558c5ca9ef4dd120da",
+      "originalSha256": "dc02ee647f934733ad28684cc81fd70bcf5a8b7d0ca6731417583a757e296a4f"
+    },
+    {
+      "file": "RoHsVV05.pgn",
+      "source": "https://lichess.org/RoHsVV05",
+      "exportUrl": "https://lichess.org/game/export/RoHsVV05",
+      "sha256": "f64eb70e5e71a606857a95ba835af2a943313b1c95784fc2fe7f9304c9a0b797",
+      "originalSha256": "d1f52b342838840ba573d1a68d13afce8ea4b2389b4969c494c048a93b5dd3a7"
+    },
+    {
+      "file": "bHEacwVE.pgn",
+      "source": "https://lichess.org/bHEacwVE",
+      "exportUrl": "https://lichess.org/game/export/bHEacwVE",
+      "sha256": "b1bd2e3c9f1aa5c80dbc6ffc4867676e0a99361225836b1a61d1a5678c5f70b5",
+      "originalSha256": "515f568c70dff170ecfd541fdf71c24ba41d4a62a2c34b448ce72ff3c27a88fd"
+    },
+    {
+      "file": "kTVwc1ZD.pgn",
+      "source": "https://lichess.org/kTVwc1ZD",
+      "exportUrl": "https://lichess.org/game/export/kTVwc1ZD",
+      "sha256": "0bb3c6850a4b8ad3cec8d247779092abc967f5fabe938e4febbd466fdf73cd71",
+      "originalSha256": "caaaabcca3fee595153f8739a5111befdd9a1ffcdd71c2281d2baa327b75f8b4"
+    },
+    {
+      "file": "ENgsTpMF.pgn",
+      "source": "https://lichess.org/ENgsTpMF",
+      "exportUrl": "https://lichess.org/game/export/ENgsTpMF",
+      "sha256": "f37dac32a80ba33e20ff48c45400e789f944f095baaef9409db35e00e8147eaf",
+      "originalSha256": "c7a36176457edfc7bb6f5b216ce245c285f80e8c467606cb3b8be06dbd515bee"
+    },
+    {
+      "file": "XEMESrCm.pgn",
+      "source": "https://lichess.org/XEMESrCm",
+      "exportUrl": "https://lichess.org/game/export/XEMESrCm",
+      "sha256": "22e35a71c3f7f2a1a3ec840c1c18fe12a35c7cbcf6881edb458ed8b5df21d94a",
+      "originalSha256": "9465d9e5f71072f9a887926b86fd68c4cbfbc4e69bd63cf65a9fc1bec1b7fb5e"
+    },
+    {
+      "file": "usADdvRU.pgn",
+      "source": "https://lichess.org/usADdvRU",
+      "exportUrl": "https://lichess.org/game/export/usADdvRU",
+      "sha256": "c2ff48847d09d1d23e4b57e2bc21b7d75ba638a86c8b963ccaea9e2e70337ace",
+      "originalSha256": "98ad2d76ac3c5fd1708648160f97c1852099cc517b856762eb368a306c92d783"
+    },
+    {
+      "file": "YVtNDDGm.pgn",
+      "source": "https://lichess.org/YVtNDDGm",
+      "exportUrl": "https://lichess.org/game/export/YVtNDDGm",
+      "sha256": "c2d9906f104631743583d3a5ca1f0ce8ed81059db4d637965a07b144f1014096",
+      "originalSha256": "87117ec4d69d4410b15b58b3a0a1ed103726d771d90b342fd6983139ba949f17"
+    },
+    {
+      "file": "l0GOEDHp.pgn",
+      "source": "https://lichess.org/l0GOEDHp",
+      "exportUrl": "https://lichess.org/game/export/l0GOEDHp",
+      "sha256": "f76c52504fed751f90a7700d4761eabe8ca0d86ef1a8b67cbae17fe943feda97",
+      "originalSha256": "d7e6d57e59b0da848f97fbbf77e25a97a953c130357857b3e86380f1870615da"
+    },
+    {
+      "file": "jagC6XqM.pgn",
+      "source": "https://lichess.org/jagC6XqM",
+      "exportUrl": "https://lichess.org/game/export/jagC6XqM",
+      "sha256": "1b5db49dd7acedbfb792ab6a03a50e9a3e1766c66c7119d59bcdad6193576f98",
+      "originalSha256": "6a4a9aa48ea90407d0279520e4c8e1bef85c5693d99a03d4b053df7b95e818bc"
+    },
+    {
+      "file": "yZrlyaVp.pgn",
+      "source": "https://lichess.org/yZrlyaVp",
+      "exportUrl": "https://lichess.org/game/export/yZrlyaVp",
+      "sha256": "e7cf3ac8de4e71064d7b5b624685f79ccc95b038c7545bfb97d5eec35e1f5e17",
+      "originalSha256": "36d4611021a0a67761a047f14813bb74b6b281a6ef6c2784f36c33a5648cf61e"
+    },
+    {
+      "file": "BTVJpaP6.pgn",
+      "source": "https://lichess.org/BTVJpaP6",
+      "exportUrl": "https://lichess.org/game/export/BTVJpaP6",
+      "sha256": "e911c34ebe13622f0ff0836ef5efc5c8c8f0aea7512d92026b8ae2c70876d827",
+      "originalSha256": "029fc952cbab06d293b0fce00bab85f6b628d278ad4b002a2836c3a4421a5f83"
+    },
+    {
+      "file": "bUkIydQZ.pgn",
+      "source": "https://lichess.org/bUkIydQZ",
+      "exportUrl": "https://lichess.org/game/export/bUkIydQZ",
+      "sha256": "13a8db34cfe435c39d4033964092c54a3f61b8c3a04dbf52337a4420d4121b5a",
+      "originalSha256": "d63fd3e892a5c17655d72f84607fd27dff21ebfc946ad1d00938b61c783f4cf3"
+    },
+    {
+      "file": "KlTovZ6S.pgn",
+      "source": "https://lichess.org/KlTovZ6S",
+      "exportUrl": "https://lichess.org/game/export/KlTovZ6S",
+      "sha256": "7768b7853b425f0b1fee5a40bb366c5997e6947f5ec8402750d2fdf48527e1b1",
+      "originalSha256": "0f6eccd98936593f3c89ca863db38eec1dbaead261332e806a49bec141b8f26c"
+    },
+    {
+      "file": "rAY2ystg.pgn",
+      "source": "https://lichess.org/rAY2ystg",
+      "exportUrl": "https://lichess.org/game/export/rAY2ystg",
+      "sha256": "4c915adf12397e5471e343a7f4bd7ee37bb64bfc8d9217b6cd74856671369c83",
+      "originalSha256": "636191cd4ea4608a78643b0a581dc38399b1880b4c86e99ba83464d66afc452c"
+    },
+    {
+      "file": "MlmCSQYo.pgn",
+      "source": "https://lichess.org/MlmCSQYo",
+      "exportUrl": "https://lichess.org/game/export/MlmCSQYo",
+      "sha256": "2af21a69044f4e244a0e439296c61450a949e5bbc3a76fc87608a05c1e630a4b",
+      "originalSha256": "46419f44a865c91fcacb05e250c054d99bc07fbea8e9b9e581966976400e3048"
+    },
+    {
+      "file": "csT4wq1I.pgn",
+      "source": "https://lichess.org/csT4wq1I",
+      "exportUrl": "https://lichess.org/game/export/csT4wq1I",
+      "sha256": "e2260d61eb609a8bd346bba21f8f15353d4086820e26ec1cc09d9ce5fa630ebc",
+      "originalSha256": "2dab458a25c90ab9bade80652d25f7009e70c5fb470f98f8c2f7b2a9fdf46abe"
+    },
+    {
+      "file": "9ciha6L5.pgn",
+      "source": "https://lichess.org/9ciha6L5",
+      "exportUrl": "https://lichess.org/game/export/9ciha6L5",
+      "sha256": "8f0fac1ea38478866ed928758cef8df31547fefb6a131f0ed547750952f2b6e3",
+      "originalSha256": "4faababa67e709e5e1922d65dee35ec11e8eea75ac1aa697395903a68a2764a2"
+    },
+    {
+      "file": "MrNhaorh.pgn",
+      "source": "https://lichess.org/MrNhaorh",
+      "exportUrl": "https://lichess.org/game/export/MrNhaorh",
+      "sha256": "1b9b60d39bb231f6716b1752cc9cd4263be81e2e2814f983aec985eb71ac1a24",
+      "originalSha256": "8bd0e2a74f1adac9ac5d5f93e851db99ee2186774b0db060744f6c09824b77f1"
+    },
+    {
+      "file": "EDdL4QO3.pgn",
+      "source": "https://lichess.org/EDdL4QO3",
+      "exportUrl": "https://lichess.org/game/export/EDdL4QO3",
+      "sha256": "3f43a604a59bd1ec14515b2928333c02ef8c646a66d244ca865567d7729419ed",
+      "originalSha256": "b83a5c92644ee459450d18f43a50a46fba9cdfa53694fc6da681f1de84d36e3c"
+    },
+    {
+      "file": "e7d46fUY.pgn",
+      "source": "https://lichess.org/e7d46fUY",
+      "exportUrl": "https://lichess.org/game/export/e7d46fUY",
+      "sha256": "fc7f68d69133e5a451f05293b6a920ae0ef5aac2c155ca1829e49fd9d5c9c37e",
+      "originalSha256": "27646e6d48ccd2998b329b72520780b47ded7423196e0c26039c1a2cbd3c1b41"
+    },
+    {
+      "file": "AxFB7CED.pgn",
+      "source": "https://lichess.org/AxFB7CED",
+      "exportUrl": "https://lichess.org/game/export/AxFB7CED",
+      "sha256": "992d4952122b1efe990b3519f21f50ded00ec42dc3eb73467f48aeb51e8fb2dd",
+      "originalSha256": "207bb09707f14d3e71bccac8992ebcfbf7882e88245249ecbe305dce72fb9cf3"
+    },
+    {
+      "file": "fZVH1e5U.pgn",
+      "source": "https://lichess.org/fZVH1e5U",
+      "exportUrl": "https://lichess.org/game/export/fZVH1e5U",
+      "sha256": "96c5b70583a0133921789235d49ad401b67bf96301ec668074b59aa4076048c2",
+      "originalSha256": "c2017a9c251a48b58957f47e80c6c66365afdbe7f9ea86d23a421661fce4727a"
+    },
+    {
+      "file": "O7vkSean.pgn",
+      "source": "https://lichess.org/O7vkSean",
+      "exportUrl": "https://lichess.org/game/export/O7vkSean",
+      "sha256": "67e79b5ebb2da0e49af15f5aabfc7d8f52ea90b9a3aebc393f3cf4717558d6f9",
+      "originalSha256": "63c43024c967ecf111077f24510f6ff6671a6c67a6998c3520769d032c349fea"
+    }
+  ],
+  "localAnalysis": {
+    "engine": "Stockfish 19 full-network analyst",
+    "depth": 20,
+    "maxSearchMs": 12000,
+    "note": "Matching full-history root/restricted comparisons for selected review points. Stored evidence is validated before use. Teaching notes are original and bind to these exact comparisons.",
+    "reviewedLessons": {
+      "pVFMabJd": {
+        "plies": [
+          14,
+          21,
+          72
+        ],
+        "depth": 20,
+        "note": "Independent equal-depth root/played comparisons and fresh key-reply searches; original reviewed bishop-pair, central-break and defensive-simplification teaching notes. Original factual PGN is unchanged."
+      }
+    }
+  }
+}

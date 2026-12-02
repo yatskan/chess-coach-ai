@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/niklasf/python-chess",
+  "revision": "0c6bdaccfcb3b09cdbe94b0f81e948cb2a356015",
+  "files": [
+    "kasparov-deep-blue-1997.pgn",
+    "nepomniachtchi-liren-game1.pgn",
+    "molinari-bordais-1979.pgn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "note": "Public factual game records from source test data; no implementation or teaching commentary copied into the runtime."
+}
