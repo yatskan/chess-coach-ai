@@ -579,9 +579,9 @@ dialog .setup-card { border: 0; padding: 0; }
 .history-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;flex:0 0 42px;border-top:1px solid var(--line)}.history-footer button{border:0;background:none;padding:7px 0;font-size:11px;color:var(--muted)}.history-footer small{font-size:10px;color:var(--subtle)}.evaluation-history{padding:12px 0 8px}.evaluation-summary{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.evaluation-summary strong{color:var(--text)}.evaluation-history svg{display:block;width:100%;cursor:crosshair;min-height:90px}.graph-zero{stroke:var(--line-strong);stroke-dasharray:4 4}.graph-cursor{stroke:var(--accent);stroke-width:1;opacity:.65}.graph-line{stroke:#a9cfb1;stroke-width:2}.graph-point{fill:#a9cfb1}.evaluation-history input{width:100%;accent-color:var(--accent)}.evaluation-history p{font-size:11px;line-height:1.5;color:var(--subtle);margin:7px 0}
 .app-header button:focus-visible,.history-tabs button:focus-visible,.mobile-panel-tabs button:focus-visible,.guidance-control select:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
 @media(min-width:901px){.learning-workspace .coach-focused>.history-card{display:none}.workspace-modes{position:absolute;left:50%;transform:translateX(-50%)}.app-header{position:relative}.header-game-summary{margin-left:auto}}
-@media(max-width:900px){.app-shell{padding:0 16px}.app-header{gap:12px}.header-game-summary{display:none}.workspace{display:flex;flex-direction:column;gap:12px;align-items:center}.play-area{order:0;width:min(100%,660px)}.learning-workspace{order:1;width:min(100%,660px);height:clamp(320px,45svh,520px)}.workspace-context{height:24px;flex-basis:24px}.mobile-panel-tabs{display:flex;gap:0;flex:0 0 40px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--surface)}.mobile-panel-tabs button{flex:1;border:0;border-bottom:2px solid transparent;background:transparent;padding:10px;font-size:13px;color:var(--muted)}.mobile-panel-tabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}.learning-split,.learning-split.coach-focused{display:flex;flex-direction:column;border-radius:0 0 8px 8px}.workspace-divider,.focus-coach{display:none}.coach-pane{flex:1}.learning-workspace[data-mobile-view="moves"] .coach-pane{display:none}.learning-workspace[data-mobile-view="coach"] .history-card{display:none}.learning-workspace[data-mobile-view="moves"] .history-card,.learning-workspace[data-mobile-view="moves"] .coach-focused>.history-card{display:flex;flex:1;min-height:0}.history-content .history-move{min-height:36px}.learning-workspace .coach-panel{padding:12px 14px 0}.learning-workspace .coach-composer{padding:10px 14px 12px}.history-tabs{min-height:42px}.header-setup{min-height:38px}.workspace-modes button{min-height:36px}.history-content .history-empty{margin:15px 0}
+@media(max-width:900px){.app-shell{padding:0 16px}.app-header{gap:12px}.header-game-summary{display:none}.workspace{display:flex;flex-direction:column;gap:12px;align-items:center}.play-area{order:0;width:min(100%,660px)}.learning-workspace{order:1;width:min(100%,660px);height:clamp(320px,48svh,560px)}.workspace-context{height:24px;flex-basis:24px}.mobile-panel-tabs{display:flex;gap:0;flex:0 0 44px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--surface)}.mobile-panel-tabs button{flex:1;border:0;border-bottom:2px solid transparent;background:transparent;padding:10px;font-size:13px;color:var(--muted)}.mobile-panel-tabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}.learning-split,.learning-split.coach-focused{display:flex;flex-direction:column;border-radius:0 0 8px 8px}.workspace-divider,.focus-coach{display:none}.coach-pane{flex:1}.learning-workspace[data-mobile-view="moves"] .coach-pane{display:none}.learning-workspace[data-mobile-view="coach"] .history-card{display:none}.learning-workspace[data-mobile-view="moves"] .history-card,.learning-workspace[data-mobile-view="moves"] .coach-focused>.history-card{display:flex;flex:1;min-height:0}.history-content .history-move{min-height:36px}.learning-workspace .coach-panel{padding:12px 14px 0}.learning-workspace .coach-composer{padding:10px 14px 12px}.history-tabs{min-height:42px}.header-setup{min-height:38px}.workspace-modes button{min-height:36px}.history-content .history-empty{margin:15px 0}
 }
-@media(max-width:620px){.app-shell{padding:0 12px}.app-header{display:flex;position:sticky;top:0;z-index:6;background:var(--page);height:54px;gap:8px}.brand{font-size:19px;letter-spacing:-.5px}.brand-mark{height:28px;width:28px;margin-right:6px;border-radius:7px}.brand-mark .piece{width:24px;height:24px}.workspace-modes{gap:3px}.workspace-modes button{min-width:0;padding:7px 9px;font-size:11px;min-height:34px}.header-setup{width:32px;height:34px;min-height:34px;padding:4px;flex:none}.header-setup>span{display:none}.app-shell main{padding:7px 0 12px}.workspace{gap:8px}.player-row.opponent-row{display:flex;margin-left:24px}.turn-status{font-size:9px!important}.player-identity{font-size:10px;max-width:58%}.board-layout.has-eval{grid-template-columns:16px minmax(0,1fr);column-gap:8px}.board-layout .board-frame{padding:1px}.board-player.human-row{margin-left:24px;min-height:24px;font-size:10px}.board-controls{gap:5px;min-height:40px;margin-top:2px}.board-controls button{min-height:36px;padding:5px 7px;font-size:10px}.board-controls .analysis-navigation{gap:3px}.board-controls .analysis-navigation button{min-width:29px;min-height:36px;padding:2px 5px;font-size:17px}.board-controls .board-new-game{min-width:28px;padding:4px}.board-new-game>span{display:none}.learning-workspace{height:clamp(260px,calc(100svh - 100vw - 140px),440px)}.workspace-context{font-size:10px;height:20px;flex-basis:20px}.learning-workspace .coach-panel{width:100%;min-height:0;height:auto;margin:0;border:0;border-radius:0}.learning-workspace .coach-conversation{height:0;max-height:none;min-height:0}.learning-workspace .coach-composer input{font-size:16px;padding:6px}.learning-workspace .coach-heading h2{font-size:14px}.guidance-control select{font-size:10px;max-width:170px}.computer-captures{display:none}.board-layout .rank-label,.board-layout .file-label{font-size:9px}.move-summary{font-size:10px}.saved-lines{flex-wrap:wrap}.saved-lines select{max-width:100%}.board-frame{scroll-margin-top:62px}dialog .display-options label,dialog .coach-mode,dialog .side-selector legend,dialog .strength-heading label{font-size:13px}dialog .display-options label{min-height:34px}dialog .primary-button,dialog .secondary-button{min-height:40px;font-size:13px}
+@media(max-width:620px){.app-shell{padding:0 12px}.app-header{display:flex;background:var(--page);height:54px;gap:8px}.brand{font-size:19px;letter-spacing:-.5px}.brand-mark{height:28px;width:28px;margin-right:6px;border-radius:7px}.brand-mark .piece{width:24px;height:24px}.workspace-modes{gap:3px}.workspace-modes button{min-width:0;padding:7px 9px;font-size:11px;min-height:34px}.header-setup{width:32px;height:34px;min-height:34px;padding:4px;flex:none}.header-setup>span{display:none}.app-shell main{padding:7px 0 12px}.workspace{gap:8px}.player-row.opponent-row{display:flex;margin-left:24px}.turn-status{font-size:9px!important}.player-identity{font-size:10px;max-width:58%}.board-layout.has-eval{grid-template-columns:16px minmax(0,1fr);column-gap:8px}.board-layout .board-frame{padding:1px}.board-player.human-row{margin-left:24px;min-height:24px;font-size:10px}.board-controls{gap:5px;min-height:40px;margin-top:2px}.board-controls button{min-height:36px;padding:5px 7px;font-size:10px}.board-controls .analysis-navigation{gap:3px}.board-controls .analysis-navigation button{min-width:29px;min-height:36px;padding:2px 5px;font-size:17px}.board-controls .board-new-game{min-width:28px;padding:4px}.board-new-game>span{display:none}.workspace-context{font-size:10px;height:20px;flex-basis:20px}.learning-workspace .coach-panel{width:100%;min-height:0;height:auto;margin:0;border:0;border-radius:0}.learning-workspace .coach-conversation{height:0;max-height:none;min-height:0}.learning-workspace .coach-composer input{font-size:16px;padding:6px}.learning-workspace .coach-heading h2{font-size:14px}.guidance-control select{font-size:10px;max-width:170px}.computer-captures{display:none}.board-layout .rank-label,.board-layout .file-label{font-size:9px}.move-summary{font-size:10px}.saved-lines{flex-wrap:wrap}.saved-lines select{max-width:100%}dialog .display-options label,dialog .coach-mode,dialog .side-selector legend,dialog .strength-heading label{font-size:13px}dialog .display-options label{min-height:34px}dialog .primary-button,dialog .secondary-button{min-height:40px;font-size:13px}
 }
 
 .workspace-divider:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
@@ -663,8 +663,6 @@ dialog .settings-start .primary-button{display:flex;align-items:center;justify-c
 .coach-half-move:first-child{padding-top:0}
 .coach-half-move .opening-coach h4{font-size:13px}
 
-@media(max-width:620px){.learning-workspace:has(.coach-move-pair-group){height:clamp(420px,65svh,560px)}}
-
 
 /* Opening exploration has one quiet entry point outside move commentary. */
 .opening-menu-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);font-size:12px;flex:none}
@@ -676,8 +674,6 @@ dialog .settings-start .primary-button{display:flex;align-items:center;justify-c
 .coach-context-link{background:transparent;border:0;padding:3px 0;color:var(--accent);font-size:11px;text-decoration:underline;text-underline-offset:3px}
 .learning-workspace .coach-composer .coach-question-context{font-size:11px;line-height:1.4;color:var(--subtle);margin:0 0 6px}
 @media(max-width:620px){.opening-menu-button{width:32px;min-height:34px;padding:3px}.opening-menu-button>span:not(.opening-mark){display:none}.coach-answer-heading{align-items:flex-start}.coach-context-link{min-height:34px}}
-
-@media(max-width:620px){.learning-workspace:has(.opening-study,.opening-game-study){height:clamp(420px,65svh,560px)}}
 
 
 /* Coaching follows the actual game in move order, with questions beside their move. */
@@ -698,3 +694,63 @@ dialog .settings-start .primary-button{display:flex;align-items:center;justify-c
 .coach-start-questions{padding-bottom:14px}
 .learning-workspace .coach-conversation:has(.coach-game-timeline){overflow-anchor:auto}
 @media(max-width:620px){.coach-timeline-move{min-height:36px}.coach-half-heading{gap:8px;margin-bottom:6px}}
+
+@media (max-width: 900px) {
+  .mobile-panel-options { display: flex; flex: 1; min-width: 0; }
+  .learning-workspace .coach-composer button { width: 44px; height: 44px; }
+  .mobile-panel-tabs .mobile-board-jump {
+    flex: 0 0 auto;
+    border-inline-start: 1px solid var(--line);
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 620px) {
+  .learning-workspace { height: var(--phone-panel-height, clamp(370px, 76svh, 660px)); }
+  [data-studying="true"] { --phone-panel-height: clamp(400px, 88svh, 740px); }
+  .play-area:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .learning-workspace .coach-conversation { overscroll-behavior-y: auto; }
+  .learning-workspace .coach-conversation p { font-size: 16px; }
+}
+
+.mobile-panel-tabs .phone-layout-toggle { display: none; }
+
+@media (max-width: 620px) and (min-height: 600px) {
+  .mobile-panel-tabs .phone-layout-toggle {
+    display: block;
+    flex: 0 0 auto;
+    border-inline-start: 1px solid var(--line);
+    color: var(--accent);
+  }
+
+  .workspace[data-phone-layout="fit"] {
+    --fit-board-width: min(100%, clamp(220px, calc(44svh - 62px), 420px));
+    height: calc(100svh - 19px);
+  }
+
+  .workspace[data-phone-layout="fit"][data-studying="true"] {
+    --fit-board-width: min(100%, clamp(220px, calc(44svh - 102px), 385px));
+  }
+
+  [data-phone-layout="fit"] .play-area { flex: none; }
+  [data-phone-layout="fit"] .board-layout,
+  [data-phone-layout="fit"] .player-row.opponent-row,
+  [data-phone-layout="fit"] .board-player.human-row {
+    width: var(--fit-board-width);
+    margin-inline: auto;
+  }
+
+  [data-phone-layout="fit"] .learning-workspace {
+    flex: 1;
+    height: auto;
+    min-height: 220px;
+  }
+  [data-phone-layout="fit"] .workspace-context,
+  [data-phone-layout="fit"] .mobile-board-jump { display: none; }
+  [data-phone-layout="fit"] .learning-workspace .coach-panel { padding: 6px 10px 0; }
+  [data-phone-layout="fit"] .learning-workspace .coach-heading { padding-bottom: 5px; }
+  [data-phone-layout="fit"] .study-return-navigation { padding-block: 3px; }
+  [data-phone-layout="fit"] .learning-workspace .coach-conversation { padding-top: 8px; }
+  [data-phone-layout="fit"] .learning-workspace .coach-composer { padding: 4px 10px 6px; }
+  [data-phone-layout="fit"] .coach-input-row { padding: 2px 3px; }
+}

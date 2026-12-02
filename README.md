@@ -46,7 +46,7 @@ CHESS_COACH_OLLAMA_MODEL=off npm run dev
 - Hints, short explanations, and “show me” lines. Trying a variation does not change the saved game.
 - Opening lessons: named lines, plans for both sides, and real example games with source links.
 - PGN import, plus browsing public games by opening. Lichess uses a public OAuth client and PKCE (no client secret in this repo). Chess.com uses its published player archives, without a sign-in.
-- Piece sets and board colors, saved in this browser. A phone layout with the board first.
+- Piece sets and board colors saved in this browser. On portrait phones, **Fit screen** keeps the board and scrollable coach together and gives the coach more space during study. Scroll to the top of the page to reach the main menu. **Expand panel** gives long variations more room, and **Board ↑** jumps back to the board in the expanded layout. Switching panels preserves your question draft.
 
 ## Architecture
 

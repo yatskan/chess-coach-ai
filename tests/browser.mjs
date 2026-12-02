@@ -616,10 +616,30 @@ try {
       await expect(mobile.locator('.desktop-tools')).toBeHidden();
       const coach = await mobile.getByRole('region', { name: 'Coach', exact: true }).boundingBox();
       const board = await mobile.locator('.board-frame').boundingBox();
-      const question = await mobile.getByRole('form', { name: 'Coach question' }).boundingBox();
       assert.ok(board.y + board.height <= coach.y, 'Mobile coach follows board');
-      assert.ok(board.y + board.height <= question.y, 'Mobile question follows board');
-      assert.ok(question.y + question.height <= height+3, 'Mobile question stays accessible in the viewport');
+      const panels = mobile.getByRole('navigation', { name: 'Learning panels' });
+      await panels.getByRole('button', { name: 'Coach', exact: true }).tap();
+      const menu = mobile.getByRole('banner');
+      await expect.poll(()=>menu.evaluate(element=>element.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+      const fittedQuestion = await mobile.getByRole('form', { name: 'Coach question' }).boundingBox();
+      const fittedTranscript = await mobile.locator('.coach-conversation').boundingBox();
+      const fittedBoard = await mobile.locator('.board-frame').boundingBox();
+      assert.ok(fittedBoard.y >= 0 && fittedQuestion.y + fittedQuestion.height <= height+3, 'The full board and question box are visible together');
+      assert.ok(fittedTranscript.height >= 120, 'The fitted coach has room for text');
+      await panels.getByRole('button', { name: 'Expand panel', exact: true }).tap();
+      const transcript = await mobile.locator('.coach-conversation').boundingBox();
+      const question = await mobile.getByRole('form', { name: 'Coach question' }).boundingBox();
+      const send = await mobile.getByRole('button', { name: 'Send to coach' }).boundingBox();
+      assert.ok(transcript.height >= 300, 'Mobile coach has room for several paragraphs');
+      assert.ok(transcript.y >= 0 && question.y + question.height <= height+3, 'Reading and asking fit in the viewport after opening Coach');
+      assert.ok(send.height >= 44 && send.width >= 44, 'Coach send button is a full-size touch target');
+      await panels.getByRole('button', { name: 'Board ↑', exact: true }).tap();
+      const boardAfterJump = await mobile.locator('.board-frame').boundingBox();
+      assert.ok(boardAfterJump.y >= 0 && boardAfterJump.y + boardAfterJump.height <= height, 'Board jump brings the entire board back into view');
+      await panels.getByRole('button', { name: 'Fit screen', exact: true }).tap();
+      await expect(mobile.locator('.workspace')).toHaveAttribute('data-phone-layout','fit');
+      await mobile.evaluate(()=>window.scrollTo(0,0));
+      await expect(menu).toBeInViewport();
     }
     if (name === 'phone') {
       await mobile.getByRole('button', { name: 'Game settings', exact: true }).tap();

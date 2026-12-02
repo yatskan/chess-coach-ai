@@ -146,6 +146,7 @@ export function App() {
   const [restartOpen, setRestartOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(()=>!initial.game && !lichessCallbackPending());
   const [mobileView,setMobileView]=useState<'coach'|'moves'>('coach');
+  const [phoneLayout,setPhoneLayout]=useState<'fit'|'expanded'>('fit');
   const [detailsTab,setDetailsTab]=useState<'moves'|'evaluation'>('moves');
   const [historyCollapsed,setHistoryCollapsed]=useState(false);
   const [coachRatio,setCoachRatio]=useState(()=>{try{const value=Number(localStorage.getItem('chess-coach.coach-ratio.v1'));return value>=40&&value<=80?value:65;}catch{return 65;}});
@@ -178,6 +179,13 @@ export function App() {
   useEffect(()=>{try{localStorage.setItem('chess-coach.coach-ratio.v1',String(coachRatio));}catch{/* Keep the divider usable for this session. */}},[coachRatio]);
   const focusedStudy=branch?.lineStudy?.id??branch?.openingGame?.game.id??(branch?.guideActive?branch.origin:'');
   useEffect(()=>{setHistoryCollapsed(!!focusedStudy);if(focusedStudy)setMobileView('coach');},[focusedStudy]);
+  const activeGameId=game?.id;
+  const inAnalysis=!!branch;
+  useLayoutEffect(()=>{
+    if(activeGameId && phoneLayout==='fit' && window.matchMedia('(max-width: 620px) and (min-height: 600px)').matches) {
+      workspaceElement.current?.scrollIntoView({block:'start'});
+    }
+  },[activeGameId,focusedStudy,inAnalysis,phoneLayout]);
   const positionMode=!!branch?.editable;
   const [lineRequest,setLineRequest]=useState<{branchId:string;key:string;selected?:string;studyId:string}|null>(null);
   const conversationId=lineRequest?.studyId ?? studyConversation(branch);
@@ -876,8 +884,8 @@ export function App() {
       <button type="button" className="header-setup" aria-label="Game settings" onClick={()=>setSettingsOpen(true)}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--surface)"/><circle cx="15" cy="17" r="3" fill="var(--surface)"/></svg><span>Setup</span></button></div>
     </header>
     <main>
-      <div className="workspace" ref={workspaceElement}>
-        <section ref={playArea} className="play-area" aria-label="Play chess">
+      <div className="workspace" ref={workspaceElement} data-phone-layout={phoneLayout} data-studying={inAnalysis}>
+        <section ref={playArea} className="play-area" aria-label="Play chess" tabIndex={-1}>
           <div className="player-row opponent-row"><span className="player-identity"><Piece type="n" color={human==='w'?'b':'w'}/><span>{branch?.source?`${branch.source.white} – ${branch.source.black}`:game?`Computer · ${game.strength}`:'Practice computer'}</span></span><span className="turn-status" role="status" aria-live="polite">{workerError?'Computer paused':status}</span>{pending&&!workerError&&<span className="thinking-indicator" aria-label="Computer is thinking"><i/><i/><i/></span>}<div className="computer-captures"><CapturedPieces pieces={captures[human==='w'?'b':'w']} color={human} owner={branch?(human==='w'?'Black':'White'):'Computer'}/></div></div>
           <div className={`board-layout ${display.eval || branch ? 'has-eval' : ''} ${branch ? 'analysis-mode' : ''}`}>
             {(display.eval || branch) && <EvalBar observation={currentObservation?.fen === chess.fen() ? currentObservation : undefined} human={human} error={analysis.error} />}
@@ -890,7 +898,31 @@ export function App() {
         </section>
         <div className="learning-workspace" data-mobile-view={mobileView}>
           <div className="workspace-context"><span className="context-dot"/><span>{branch?.openingGame?branch.openingGame.library?'Game study':`Example game · ${branch.openingGame.courseName}`:branch?.lineStudy?.course?`Opening study · ${branch.lineStudy.course.name}`:branch?.lineStudy?'Candidate study':branch?.guideActive?'Coach demonstration':branch?'Position analysis':reviewing?'Game review':'Your game'}</span></div>
-          <nav className="mobile-panel-tabs" data-history-keys="ignore" onKeyDown={workspaceTabKeys} aria-label="Learning panels"><button type="button" aria-pressed={mobileView==='coach'} onClick={()=>setMobileView('coach')}>Coach</button><button type="button" aria-pressed={mobileView==='moves'} onClick={()=>setMobileView('moves')}>Moves</button></nav>
+          <nav className="mobile-panel-tabs" data-history-keys="ignore" aria-label="Learning panels">
+            <div className="mobile-panel-options" onKeyDown={workspaceTabKeys}>
+              <button type="button" aria-pressed={mobileView==='coach'} onClick={event=>{
+                setMobileView('coach');
+                event.currentTarget.scrollIntoView({block:'start'});
+              }}>Coach</button>
+              <button type="button" aria-pressed={mobileView==='moves'} onClick={event=>{
+                setMobileView('moves');
+                event.currentTarget.scrollIntoView({block:'start'});
+              }}>Moves</button>
+            </div>
+            <button type="button" className="mobile-board-jump" onClick={()=>{
+              playArea.current?.focus({preventScroll:true});
+              playArea.current?.scrollIntoView({block:'start'});
+            }}>Board ↑</button>
+            <button type="button" className="phone-layout-toggle" onClick={event=>{
+              const toggle=event.currentTarget;
+              if(phoneLayout==='expanded') {
+                setPhoneLayout('fit');
+              } else {
+                setPhoneLayout('expanded');
+                requestAnimationFrame(()=>toggle.scrollIntoView({block:'start'}));
+              }
+            }}>{phoneLayout==='fit'?'Expand panel':'Fit screen'}</button>
+          </nav>
           <div className={`learning-split${historyCollapsed?' coach-focused':''}`} style={{'--coach-share':`${coachRatio}fr`,'--moves-share':`${100-coachRatio}fr`} as CSSProperties}>
             <div className="coach-pane" id="coach-pane">
         <section className={`coach-panel${branch?.lineStudy || branch?.openingGame ? ' has-line-study':(openingView || story) && (positionMode || coachMode!=='none') ? ' has-opening-context':''}`} aria-label="Coach" data-learner={branch?.source ? undefined:human}>
