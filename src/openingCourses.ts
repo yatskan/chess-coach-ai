@@ -19,6 +19,7 @@ import {englishHistory,englishModelGameNote,englishPlans,englishReadingGame,engl
 import {isThreeKnightsQgd,threeKnightsFollowUp,threeKnightsGames,threeKnightsHistory,threeKnightsPlans,threeKnightsRecordedNotes,threeKnightsRoutes} from './qgdThreeKnights';
 import {isAcceleratedMaroczy,maroczyName,maroczyPlans,maroczyHistory,maroczyGames,maroczyRecordedNotes,maroczyReferenceLines,maroczyFollowUp,maroczyGeneralFollowUp} from './maroczyBind';
 import {alienCourseData,isAlienGambit} from './alienGambit';
+import {withKanLesson} from './sicilianKan';
 
 export interface OpeningRoute {id:string;name:string;moves:string[];idea:string;modelIdea?:string;recorded?:boolean;entryPly?:number;notes?:Record<number,string>;plan?:OpeningPlan;examples?:OpeningExample[];reference?:{gameId:string;source:string;players:string}}
 export interface OpeningCourse {name:string;intro:string;history?:{text:string;url:string};routes:OpeningRoute[];
@@ -73,7 +74,7 @@ export function openingCourse(moves:readonly string[],book:BookData|null,topic?:
   const actual=[...moves.slice(0,Math.min(24,moves.length))];
   if(actual.length>1 && !routes.some(route=>route.moves.join(' ')===actual.join(' ')))routes.push({id:'game',name:'Your game’s route',moves:actual,idea:'Follow the moves that actually led to the selected position, and compare their turning points with the usual routes.'});
   for(const route of routes)replay(route.moves);
-  return {name,variation:journey?.name,intro:lesson?.idea ?? `Let’s build the ${name} from the starting position and look at the choices that define it.`,history:openingHistories[name],routes};
+  return withKanLesson({name,variation:journey?.name,intro:lesson?.idea ?? `Let’s build the ${name} from the starting position and look at the choices that define it.`,history:openingHistories[name],routes},moves);
 }
 
 export function recordedOpeningCourse(study:OpeningGameStudy,book:BookData|null,examples?:OpeningExamples|null):OpeningCourse {
@@ -110,7 +111,7 @@ export function recordedOpeningCourse(study:OpeningGameStudy,book:BookData|null,
   const idea=study.openingNotes?.join('\n\n') ?? '';
   const recorded={id:'recorded-opening',name,moves,idea,recorded:true};
   const references=[...recordedBookRoutes(moves,name,book),...(family?.routes.filter(route=>route.id!=='game' && route.moves.join(' ')!==moves.join(' ')) ?? [])];
-  return {name,intro:idea,history:family?.history,historyTitle:family?.history ? `History of the ${family.name}`:undefined,routes:[recorded,...references]};
+  return withKanLesson({name,intro:idea,history:family?.history,historyTitle:family?.history ? `History of the ${family.name}`:undefined,routes:[recorded,...references]},moves);
 }
 
 function recordedBookRoutes(moves:readonly string[],name:string,book:BookData|null):OpeningRoute[] {
@@ -218,7 +219,7 @@ export function openingReply(state:Exploration,book:BookData|null,assessments:Re
      (numbered||mentioned||/\b(?:this|that|last|why|wrong|bad|good|mistake|blunder|inaccur|explain)\w*/i.test(question)))return error;
   if(!numbered && !mentioned && /\b(?:plans?|ideas?|strategy|watch)\b/i.test(question)){
     if(route.modelIdea && !route.recorded && route.id!=='main')return route.modelIdea;
-    const plans=course.modelPlans;
+    const plans=course.plans ?? course.modelPlans;
     if(plans)return `White’s plan. ${plans.white}\n\nBlack’s plan. ${plans.black}\n\n${plans.watch}`;
   }
   if(route.recorded && /\b(?:plans?|ideas?|opening|watch)\b/i.test(question) && !numbered && !mentioned){

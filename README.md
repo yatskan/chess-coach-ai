@@ -42,11 +42,11 @@ CHESS_COACH_OLLAMA_MODEL=off npm run dev
 ## What it does
 
 - Untimed games against Stockfish, as White or Black. A **500–2500** slider sets the practice strength before the game. From Stockfish’s native Elo floor (about 1320) upward, the app passes that number to Stockfish’s `UCI_Elo` control. Below that floor, it uses a slower, lower-effort setting. That lower range is not a verified 500 Elo, and none of the slider is a Chess.com, Lichess, or FIDE rating.
-- A separate, full-strength Stockfish analyst for the evaluation bar and move marks. Grades follow a documented policy in [docs/ANNOTATION_POLICY.md](docs/ANNOTATION_POLICY.md). They are not Stockfish’s own labels and they are not a claim of matching Chess.com’s categories.
+- A separate, full-strength Stockfish analyst for the evaluation bar and move marks. It can mark a critical only move with `!` or a verified piece sacrifice with `!!`. The app assigns grades using its own [annotation policy](docs/ANNOTATION_POLICY.md).
 - Hints, short explanations, and “show me” lines. Trying a variation does not change the saved game.
 - Opening lessons: named lines, plans for both sides, and real example games with source links.
 - PGN import, plus browsing public games by opening. Lichess uses a public OAuth client and PKCE (no client secret in this repo). Chess.com uses its published player archives, without a sign-in.
-- Piece sets and board colors saved in this browser. On portrait phones, **Fit screen** keeps the board and scrollable coach together and gives the coach more space during study. Scroll to the top of the page to reach the main menu. **Expand panel** gives long variations more room, and **Board ↑** jumps back to the board in the expanded layout. Switching panels preserves your question draft.
+- Piece sets and board colors saved in this browser. On portrait phones, **Fit screen** keeps the board and scrollable coach together and gives the coach more space during study. Use the expand icon beneath the board to make it larger, and tap it again for more room to read the coach. Scroll to the top of the page to reach the main menu. **Expand panel** gives long variations more room, and **Board ↑** jumps back to the board in the expanded layout. Switching panels preserves your question draft.
 
 ## Architecture
 
@@ -54,7 +54,7 @@ CHESS_COACH_OLLAMA_MODEL=off npm run dev
 | --- | --- |
 | React 19, TypeScript, Vite | The interface. Dev server on `127.0.0.1:5186`. |
 | [chess.js](https://github.com/jhlywa/chess.js) | Legal moves, game state, and PGN. The model is not allowed to invent moves. |
-| Stockfish 19 (browser build) | Opponent and analyst, in separate engine instances. GPL-3.0. Copied from the `stockfish@19.0.1` package at install time, not stored in Git. |
+| Stockfish 19 (browser builds) | Separate opponent and full-network analyst. Touch-first devices use the smaller Lite build for the opponent to reduce download and startup time. Both opponent builds use the same slider controls. GPL-3.0. Copied from the pinned `stockfish@19.0.1` package at install time. |
 | Lichess opening data | A pinned CC0 snapshot of [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), validated and indexed at build time. Finite coverage, not a complete theory book. |
 | Ollama `qwen3:8b` (optional) | Phrases checked facts into a reply. Structured coaching remains when it is off or its answer fails checks. |
 | Browser storage | The current game and appearance settings. There is no account and no server-side game database. |

@@ -1,4 +1,4 @@
-import { type Chess, type Color, type PieceSymbol } from 'chess.js';
+import { Chess, type Color, type PieceSymbol } from 'chess.js';
 import { replay } from './game';
 
 export type Score = { kind: 'cp'; value: number } | { kind: 'mate'; winner: Color; moves: number };
@@ -14,13 +14,13 @@ export function annotationForDisplay(annotation: Annotation | undefined, isBook:
 }
 
 export const analysisKey = (moves: readonly string[]) => moves.join(' ');
+const pieceValue: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 export function capturedBy(chess: Chess): Record<Color, PieceSymbol[]> {
   const result: Record<Color, PieceSymbol[]> = { w: [], b: [] };
   for (const move of chess.history({ verbose: true })) if (move.captured) result[move.color].push(move.captured);
-  const value: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-  result.w.sort((a, b) => value[b] - value[a]);
-  result.b.sort((a, b) => value[b] - value[a]);
+  result.w.sort((a, b) => pieceValue[b] - pieceValue[a]);
+  result.b.sort((a, b) => pieceValue[b] - pieceValue[a]);
   return result;
 }
 
@@ -70,6 +70,50 @@ function judgement(kind: 'blunder' | 'mistake' | 'inaccuracy', detail: string): 
     label: kind === 'blunder' ? 'Blunder' : kind === 'mistake' ? 'Mistake' : 'Inaccuracy', detail };
 }
 
+function exceptionalBest(assessment: MoveAssessment, first: AnalysisLine): Annotation | undefined {
+  const {best, mover, move, played, afterFen} = assessment;
+  const second = best.lines[1];
+  if (!second?.move || second.move === move || first.depth !== best.depth || second.depth !== best.depth ||
+      first.pv[0] !== move || played.pv[0] !== move || second.pv[0] !== second.move) return;
+  const moverScore = (score: Score) => score.kind === 'cp' ? score.value * (mover === 'w' ? 1 : -1) :
+    score.winner === mover ? Infinity : -Infinity;
+  const top = moverScore(first.score), alternative = moverScore(second.score);
+  if (top < -40 || moverScore(played.score) !== top || alternative > top || alternative >= 220 ||
+      first.score.kind === 'mate' && first.score.moves <= 1) return;
+  const wins = top >= 180 && alternative <= 50;
+  const saves = top >= -40 && alternative <= -200;
+  try {
+    const board = new Chess(best.fen);
+    if (board.turn() !== mover || board.isGameOver()) return;
+    const runnerUp = board.move(second.move);
+    board.undo();
+    const offer = board.move(move);
+    if (board.fen() !== afterFen || assessment.key !== [best.key, offer.san].filter(Boolean).join(' ') ||
+        board.isGameOver() || offer.promotion) return;
+    const captureValue = offer.captured ? pieceValue[offer.captured] : 0;
+    if (top >= 0 && pieceValue[offer.piece] - captureValue >= 2 && first.pv.length >= 3) {
+      const materialAfterOffer = board.board().flat().reduce((balance, piece) =>
+        balance + (piece ? pieceValue[piece.type] * (piece.color === mover ? 1 : -1) : 0), 0);
+      if (materialAfterOffer - captureValue <= 2) {
+        const acceptance = board.move(first.pv[1]);
+        if (acceptance.to === offer.to && acceptance.captured === offer.piece) {
+          const followUp = board.move(first.pv[2]);
+          const immediateRecovery = followUp.captured ? pieceValue[followUp.captured] : 0;
+          if (!followUp.promotion && (pieceValue[offer.piece] - captureValue - immediateRecovery >= 2 || board.isCheckmate())) {
+            return {symbol:'!!',kind:'brilliant',label:'Brilliant move',
+              detail:`${acceptance.san} accepts the sacrifice, and ${followUp.san} continues a sound line at depth ${best.depth}.`};
+          }
+        }
+      }
+    }
+    if (captureValue <= 1 && (wins || saves)) {
+      return {symbol:'!',kind:'great',label:'Great move',
+        detail: wins ? `The only move that kept a winning advantage at depth ${best.depth}. The next choice was ${runnerUp.san}.` :
+          `The only move that avoided a losing position at depth ${best.depth}. The next choice was ${runnerUp.san}.`};
+    }
+  } catch { /* Inconsistent chess evidence cannot support an exceptional label. */ }
+}
+
 // Policy v3: Lichess's published cp-to-chances curve and researched severity thresholds.
 // Their [-1,1] chance deltas .1/.2/.3 correspond to 5/10/15 percentage points, not 10/20/30.
 export function annotateMove(assessment: MoveAssessment | undefined): Annotation | null {
@@ -78,7 +122,8 @@ export function annotateMove(assessment: MoveAssessment | undefined): Annotation
   if (best.fen !== assessment.beforeFen || best.depth < 16 || played.depth !== best.depth || played.move !== move) return null;
   const first = best.lines[0];
   if (!first) return null;
-  if (first.move === move) return { symbol: '★', label: 'Best move', kind: 'best', detail: `Engine’s first choice · depth ${best.depth}` };
+  if (first.move === move) return exceptionalBest(assessment, first) ??
+    { symbol: '★', label: 'Best move', kind: 'best', detail: `Engine’s first choice · depth ${best.depth}` };
   const sign = mover === 'w' ? 1 : -1;
   if (first.score.kind === 'cp' && played.score.kind === 'cp') {
     const loss = Math.max(0, winPercent(first.score.value * sign) - winPercent(played.score.value * sign));
@@ -98,13 +143,13 @@ export function annotateMove(assessment: MoveAssessment | undefined): Annotation
     }
     if (played.score.winner !== mover) return judgement('blunder', 'Turns a forced win into a forced loss');
   }
-  return null; // Same-side mate distances and subjective positive labels are not auto-graded.
+  return null; // Same-side mate distances are not auto-graded.
 }
 
 // A narrow finite-depth swing should not become a confident ?? without a second search.
 export function needsBlunderConfirmation(assessment:MoveAssessment):boolean {
   const first=assessment.best.lines[0];
-  if(assessment.best.depth>=20 || first?.score.kind!=='cp' || assessment.played.score.kind!=='cp' || annotateMove(assessment)?.kind!=='blunder')return false;
+  if(assessment.best.depth>=20 || first?.score.kind!=='cp' || first.move===assessment.move || assessment.played.score.kind!=='cp' || annotateMove(assessment)?.kind!=='blunder')return false;
   const sign=assessment.mover==='w' ? 1:-1;
   return winPercent(first.score.value*sign)-winPercent(assessment.played.score.value*sign)<25;
 }

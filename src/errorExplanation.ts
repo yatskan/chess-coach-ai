@@ -6,8 +6,36 @@ import {captureQueenTrade,checkedKingAttack} from './positionPlan';
 import {replay} from './game';
 import {positionalComparison} from './positionalComparison';
 import {alienSacrifice,isAlienGambit} from './alienGambit';
+import {queenPins} from './exchangeLesson';
 
 export interface ErrorExplanation {lead:string;hint:string;summary:string;details:string;alternative?:string;reply?:string;followUp?:string;preferSummary?:boolean}
+
+function rookPinChase(assessment:MoveAssessment,facts:TacticEvidence):ErrorExplanation|undefined {
+ const [attack,retreat,next]=facts.steps;
+ if(facts.chase?.piece!=='r' || attack?.piece!=='n' || attack.check || attack.captured ||
+    retreat?.piece!=='r' || retreat.from!==facts.to || retreat.captured || facts.chase?.retreat!==retreat.to)return;
+ const after=new Chess(facts.afterFen),pin=queenPins(after,attack.color).find(item=>item.attacker===facts.to);
+ if(!pin || pin.piece!=='p' || after.attackers(facts.to,attack.color).includes(attack.from))return;
+ const stillPinned=(board:Chess)=>queenPins(board,attack.color).some(item=>item.square===pin.square && item.queen===pin.queen);
+ const capturePosition=attack.afterFen.split(' ');
+ capturePosition[1]=attack.color;
+ capturePosition[3]='-';
+ if(!new Chess(capturePosition.join(' ')).moves({square:attack.to,verbose:true}).some(move=>move.to===facts.to && move.captured==='r') ||
+    !stillPinned(new Chess(attack.afterFen)) || stillPinned(new Chess(retreat.afterFen)))return;
+ const best=assessment.best.lines[0];
+ if(!best.move || best.pv[0]!==best.move || best.depth!==assessment.best.depth)return;
+ const better=new Chess(facts.beforeFen).move(best.move),betterBoard=new Chess(better.after);
+ if(betterBoard.get(facts.to)?.color===assessment.mover && betterBoard.get(facts.to)?.type==='r')return;
+ const opponent=colorName(attack.color),owner=colorName(retreat.color);
+ const lead=`${facts.san} puts ${owner}’s rook on ${facts.to}, where ${attack.label} hits it with tempo.`;
+ const detail=`In the checked line, ${retreat.label} spends another turn moving the rook and releases the pin on the ${pin.square}-pawn. Once the rook leaves the line, advancing that pawn no longer uncovers an attack from the rook on the queen on ${pin.queen}.`;
+ const alternative=`${facts.label.slice(0,-facts.san.length)}${better.san} leaves no rook on ${facts.to} for that knight jump to attack.`;
+ const followUp=next?.piece==='p' && !next.captured && new Chess(next.afterFen).attackers(next.to,attack.color).includes(attack.to)
+  ? `After ${retreat.label}, ${opponent} has time for ${next.label}. The knight on ${attack.to} supports the pawn on ${next.to}. The same knight move both chased the rook and helped the pawn advance.`
+  : `${attack.label} gains time because ${owner} answers the threat with ${retreat.label}. The rook’s pressure on the queen through ${pin.square} ends with that retreat. ${alternative}`;
+ return {lead,hint:`Look for a knight jump that attacks the rook on ${facts.to}, and check what the rook stops doing if it retreats.`,
+  summary:`${lead} ${detail} ${alternative}`,details:detail,alternative,followUp,preferSummary:true};
+}
 
 function discoveredCheckExposure(assessment:MoveAssessment,facts:TacticEvidence):ErrorExplanation|undefined {
  const root=new Chess(facts.beforeFen),played=root.moves({verbose:true}).find(move=>move.lan===assessment.move);
@@ -221,6 +249,8 @@ export function errorExplanation(moves:readonly string[],assessment:MoveAssessme
   if(counterplay)return counterplay;
   const restriction=knightRestriction(assessment!,facts);
   if(restriction)return restriction;
+  const rookChase=rookPinChase(assessment!,facts);
+  if(rookChase)return rookChase;
   const preferred=criticalMoment(moves,assessment,false,facts);
   if(!preferred?.lead && checked===undefined) {
     const positional=positionalComparison(assessment!);

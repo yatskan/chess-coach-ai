@@ -1,7 +1,7 @@
 import { replay } from './game';
 import { analysisKey, parseInfo, terminalObservation,needsBlunderConfirmation, type AnalysisLine, type MoveAssessment, type Observation } from './analysis';
 
-export type EngineRole = { role: 'analysis' } | { role: 'opponent'; strength: number };
+export type EngineRole = { role: 'analysis' } | { role: 'opponent'; strength: number; network?: 'full' | 'lite' };
 export function opponentProfile(strength: number, bounds = { min: 1320, max: 3190 }) {
   if (!Number.isInteger(strength) || strength < 500 || strength > 2500) throw new Error('Invalid opponent setting');
   if (strength >= bounds.min && strength <= bounds.max) return { limited: true, elo: strength, nodes: null, movetime: 1500 };
@@ -18,7 +18,9 @@ export class StockfishAnalysis {
   private closed = false;
   private bounds: { min: number; max: number } | null = null;
   constructor(private config: EngineRole = { role: 'analysis' }) {
-    this.worker = new Worker(`${import.meta.env?.BASE_URL ?? '/'}engine/stockfish-19-single.js?role=${config.role}`);
+    const engine = config.role === 'opponent' && config.network === 'lite'
+      ? 'stockfish-19-lite-single.js' : 'stockfish-19-single.js';
+    this.worker = new Worker(`${import.meta.env?.BASE_URL ?? '/'}engine/${engine}?role=${config.role}`);
     this.worker.onmessage = event => {
       if (typeof event.data === 'string') for (const line of event.data.split('\n')) this.listener?.(line.trim());
     };

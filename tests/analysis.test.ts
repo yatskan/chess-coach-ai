@@ -82,6 +82,42 @@ test('ordinary winning captures and saturated evaluations do not receive subject
   assert.equal(annotateMove(sample), null);
 });
 
+function positiveAssessment(board: Chess, pv: string[], runnerUp: string, top: Score, alternative: Score): MoveAssessment {
+  const beforeFen = board.fen(), mover = board.turn();
+  const first = { depth: 16, score: top, move: pv[0], pv };
+  const second = { depth: 16, score: alternative, move: runnerUp, pv: [runnerUp] };
+  const root = analysisKey(board.history());
+  const move = board.move(pv[0]);
+  return {key: analysisKey(board.history()), beforeFen, afterFen: board.fen(), mover, move: move.lan,
+    played: first, best: {key: root, fen: beforeFen, depth: 16, terminal: false, lines: [first, second]}};
+}
+
+test('a critical only move earns ! with a matching legal runner-up and a clear outcome gap', () => {
+  const board = replay(['e4','e5','Nf3','Nc6','Bc4','d6','Nc3','Bg4','h3','Bh5','Nxe5','Bxd1']);
+  const sample = positiveAssessment(board, ['c4f7','e8e7','c3d5'], 'e5f7',
+    {kind:'mate',winner:'w',moves:2}, cp(-550));
+  assert.equal(annotateMove(sample)?.symbol, '!');
+  sample.best.lines[1].depth = 15;
+  assert.equal(annotateMove(sample)?.symbol, '★');
+});
+
+test('!! needs a sound accepted sacrifice and competitive alternatives for either color', () => {
+  const cases = [
+    {fen:'r3k3/5p2/8/8/2B5/5N2/8/4K3 w - - 0 1',pv:['c4f7','e8f7','f3g5'],alt:'c4d3',sign:1},
+    {fen:'4k3/8/5n2/2b5/8/8/5P2/R3K3 b - - 0 1',pv:['c5f2','e1f2','f6g4'],alt:'c5d6',sign:-1},
+  ];
+  for (const {fen,pv,alt,sign} of cases) {
+    const sample = positiveAssessment(new Chess(fen), pv, alt, cp(140*sign), cp(110*sign));
+    assert.equal(annotateMove(sample)?.symbol, '!!');
+    assert.match(annotateMove(sample)!.detail!, /Kxf[27] accepts the sacrifice/);
+    sample.best.lines[1].score = cp(300*sign);
+    assert.equal(annotateMove(sample)?.symbol, '★');
+    sample.best.lines[1].score = cp(110*sign);
+    sample.best.lines[0].pv = [pv[0], 'a1a8'];
+    assert.equal(annotateMove(sample)?.symbol, '★');
+  }
+});
+
 test('uncertain, unequal-depth or wrong-root evidence stays ungraded', () => {
   const sample = assessment(); sample.played.depth = 15;
   assert.equal(annotateMove(sample), null);

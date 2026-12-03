@@ -626,6 +626,18 @@ try {
       const fittedBoard = await mobile.locator('.board-frame').boundingBox();
       assert.ok(fittedBoard.y >= 0 && fittedQuestion.y + fittedQuestion.height <= height+3, 'The full board and question box are visible together');
       assert.ok(fittedTranscript.height >= 120, 'The fitted coach has room for text');
+      const boardSize = mobile.getByRole('button', { name: 'Large board', exact: true });
+      const currentFen = await mobile.locator('.board').getAttribute('data-fen');
+      await boardSize.tap();
+      await expect(boardSize).toHaveAttribute('aria-pressed', 'true');
+      const largeBoard = await mobile.locator('.board-frame').boundingBox();
+      assert.ok(largeBoard.width > fittedBoard.width, 'Larger board uses more of the phone width');
+      assert.ok(largeBoard.y >= 0 && largeBoard.y + largeBoard.height <= height, 'Larger board stays fully visible');
+      assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Larger board has no horizontal overflow');
+      await boardSize.tap();
+      await expect(boardSize).toHaveAttribute('aria-pressed', 'false');
+      await expect(mobile.locator('.board')).toHaveAttribute('data-fen', currentFen);
+      assert.equal((await mobile.locator('.board-frame').boundingBox()).width, fittedBoard.width);
       await panels.getByRole('button', { name: 'Expand panel', exact: true }).tap();
       const transcript = await mobile.locator('.coach-conversation').boundingBox();
       const question = await mobile.getByRole('form', { name: 'Coach question' }).boundingBox();
@@ -646,7 +658,11 @@ try {
       const settings = mobile.getByRole('dialog', { name: 'Settings', exact: true });
       await settings.getByLabel('Black', { exact: true }).check();
       await settings.getByLabel('Difficulty', { exact: true }).fill('500');
+      const liteOpponent = mobile.waitForEvent('worker', {
+        predicate: worker => worker.url().endsWith('/engine/stockfish-19-lite-single.js?role=opponent'),
+      });
       await settings.getByRole('button', { name: 'Play', exact: true }).tap();
+      await liteOpponent;
       await expect(settings).not.toBeVisible();
       await expect(mobile.getByText('Your turn', { exact: true })).toBeVisible({ timeout: 10000 });
       await mobile.getByRole('button', { name: /^e7,/ }).tap();
@@ -689,8 +705,15 @@ try {
       await mobile.screenshot({path:`${artifacts}/phone-show-me.png`,fullPage:true});
       await mobileGuide.getByRole('button',{name:'Close coach demonstration',exact:true}).tap();
       await expect(mobile.locator('.board')).toHaveAttribute('data-fen',openingFen(['e4','e5','Nf3']));
-
-
+      const bookSquare = mobile.locator('[data-square="f3"]');
+      const bookBadge = bookSquare.locator('.book-annotation');
+      await expect(bookBadge).toBeVisible();
+      const squareRect = await bookSquare.boundingBox();
+      const badgeRect = await bookBadge.boundingBox();
+      assert.ok(Math.abs(badgeRect.width-badgeRect.height)<1 && badgeRect.width<=squareRect.width*.42,
+        'The phone badge stays circular and scales to the board square');
+      assert.ok(badgeRect.y-squareRect.y<=2 && squareRect.x+squareRect.width-badgeRect.x-badgeRect.width<=2,
+        'The phone badge sits in the upper-right corner');
     }
     await expect(mobile.locator('.eval-bar')).toHaveAttribute('data-state', 'ready', { timeout: 20000 });
     await mobile.screenshot({ path: `${artifacts}/${name}.png`, fullPage: true });

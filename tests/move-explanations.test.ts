@@ -4,10 +4,33 @@ const examples=validateOpeningExamples(JSON.parse(readFileSync(new URL('../publi
 import {recordedErrorLines,recordedErrorReply} from '../src/moveExplanation';
 import {recordedOpeningCourse} from '../src/openingCourses';
 import {closeLineStudy,startRecordedLineStudy} from '../src/lineStudy';
-import {startBrowserGame} from '../src/openingGameStudy';
+import {recordedReasonTarget,startBrowserGame} from '../src/openingGameStudy';
 import {parseBrowserGame} from '../src/browserGames';
 import {recordedCandidateLines,recordedPositionContext} from '../src/recordedGameNotes';
 import {resolveCoachTarget} from '../src/coachTarget';
+
+test('an explored rook move explains the cost of the retreat and gives a different follow-up',()=>{
+ const root='d4 d5 c4 e6 cxd5 exd5 Nc3 Bb4 Nf3 Ne7 Bf4 O-O e3 c5 dxc5 Bxc5 Bd3 a6 O-O Qb6 Qc2 Qa7 Rfd1 d4 Nxd4 Ng6 Nb3 Nh4 Bg3 Nf5 Bh4 Nh6 Be4 Ng4'.split(' ');
+ const played=replay(root),better=replay(root),path=[...root,'Rd7'];
+ const pv=['Rd7','Nf6','Rdd1','h5'].map(san=>played.move(san).lan);
+ const alternative=['Rac1','Nf6'].map(san=>better.move(san).lan),beforeFen=replay(root).fen();
+ const assessment:MoveAssessment={key:analysisKey(path),beforeFen,afterFen:replay(path).fen(),mover:'w',move:pv[0],
+  played:{move:pv[0],pv,depth:20,score:{kind:'cp',value:-280}},
+  best:{key:analysisKey(root),fen:beforeFen,depth:20,terminal:false,lines:[{move:alternative[0],pv:alternative,depth:20,score:{kind:'cp',value:0}}]}};
+ const reviews=new Map([[assessment.key,assessment]]);
+ const state=freePosition(createGame('w',1200),[...path,'Nf6'],null);
+ state.cursor=path.length;
+ assert.deepEqual(recordedReasonTarget('Why was this move a blunder?',state,path)?.moves,path);
+ assert.deepEqual(recordedReasonTarget('I am asking why White’s move 18 **Rd7??** was a blunder',state,path)?.moves,path);
+ state.cursor++;
+ assert.deepEqual(recordedReasonTarget('I still don’t get it. Why?',state,path,path)?.moves,path);
+ assert.equal(recordedReasonTarget('What are Black’s plans in this position?',state,path,path),undefined);
+ const first=recordedErrorReply(path,reviews,[],{more:false,hint:false,imported:true})!;
+ assert.match(first,/Nf6 hits it with tempo.*Rdd1 spends another turn.*releases the pin on the b7-pawn.*Rac1 leaves no rook/s);
+ const deeper=recordedErrorReply(path,reviews,[],{more:true,hint:false,imported:true,previousAnswer:first});
+ assert.match(deeper!,/h5.*knight on f6 supports the pawn/);
+ assert.notEqual(first,deeper);
+});
 
 test('recorded-game follow-ups explain the cost of a wing push and add a different legal example',()=>{
  const recorded=parseBrowserGame('1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 a6 5.Be2 Nf6 6.O-O b5 7.c3 *','example');

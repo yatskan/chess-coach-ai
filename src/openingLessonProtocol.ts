@@ -77,9 +77,10 @@ const stringField={type:'string'};
 export function openingLessonSchema(input:OpeningLessonRequest){
  const list=(item:object,maxItems:number)=>({type:'array',items:item,maxItems});
  const record=(properties:Record<string,object>)=>({type:'object',additionalProperties:false,required:Object.keys(properties),properties});
+ const brief=(maxLength:number)=>({...stringField,maxLength});
  return record({
-  white:stringField,black:stringField,watch:stringField,
-  branches:list(record({id:input.branches.length ? {type:'string',enum:input.branches.map(branch=>branch.id)}:stringField,idea:stringField}),input.branches.length),
-  illustrations:list(record({moves:list(stringField,8),idea:stringField}),input.branches.length ? 0:2),
+  white:brief(260),black:brief(260),watch:brief(160),
+  branches:list(record({id:input.branches.length ? {type:'string',enum:input.branches.map(branch=>branch.id)}:stringField,idea:brief(180)}),input.branches.length),
+  illustrations:list(record({moves:list(stringField,8),idea:brief(180)}),input.branches.length ? 0:2),
  });
 }

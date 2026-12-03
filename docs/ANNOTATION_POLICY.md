@@ -1,4 +1,4 @@
-# Evaluation and move annotations — policy v6
+# Evaluation and move annotations — policy v7
 
 This retains the researched severity curve and changes category notation to the user-approved Chess.com meanings, with a separate conservative Miss detector and uniform circular board badges. Details and source links are in [ANNOTATION_RESEARCH.md](ANNOTATION_RESEARCH.md).
 
@@ -26,6 +26,8 @@ For ordinary cp scores, compute winning-chance loss from the mover's perspective
 | `?` | Mistake | At least 10 and below 15 points |
 | `×` | Miss | Misses a forced mate found by the independent root search (current supported subset) |
 | `?!` | Inaccuracy | At least 5 and below 10 points |
+| `!!` | Brilliant move | Verified competitive piece sacrifice |
+| `!` | Great move | Only move preserving a clear win or avoiding a loss |
 | `★` (green) | Best move | First engine candidate, verified at the same root/depth/history gates |
 | no mark | Ordinary/unclassified | Below 5 points without being first choice, or insufficient evidence |
 
@@ -35,7 +37,13 @@ Example: from a best evaluation of 0.0 to a played-candidate evaluation of −1.
 
 For newly allowing mate: if the best available prior mover-perspective cp was below −999, use inaccuracy; below −700, mistake; otherwise blunder. A root-proven winning mate that becomes an ordinary centipawn evaluation after the played move is a Miss (×), including when some advantage remains. This is distinct from worsening an ordinary position. A change to an opponent-winning mate remains a Blunder (??). Broader non-mating missed tactics are not automatically inferred from centipawn loss or a single PV. A forced win becoming a forced loss is a blunder. Remaining in a same-side mate sequence, even with a changed distance, is not a new mistake. Best candidates are not penalized by later search oscillation.
 
-The green star is an objective first-choice label, not a brilliant/critical-move detector. It applies to both players. Per the latest 2026-11-16 refinement, a recognized book move shows its book icon instead of the star; supported `!` or `!!` judgments retain priority. All board badge circles are exactly 20×20px with no padding/variable minimum width: a 14px white star on green; Miss is a larger 20px white × on red; Mistake is a white ? on orange. Other annotations use the same circle dimensions. History retains compact colored text symbols. Automatic subjective `!`, `!?` and `!!` labels remain withheld. A line-score gap alone does not establish brilliance or pedagogical interest. This app adapts Lichess's published model/categories to its same-root search; it does not promise identical site judgments, engine depth or universal category correctness.
+## Exceptional positive moves
+
+**Great (`!`)** requires the played move to be Stockfish’s first choice and the next-best legal move to have a matching depth of at least 16. In mover-perspective centipawns, the first choice must score at least +180 with the runner-up at +50 or lower, or score at least −40 with the runner-up at −200 or lower. The detector skips immediate mates, promotions and captures of pieces worth more than a pawn. Ordinary first choices keep the green star.
+
+**Brilliant (`!!`)** takes priority over Great. The same matching search must rank the move first and find the position at least equal after the offer. In the checked principal variation, the opponent accepts by taking the moved piece on its destination, and the sacrifice costs at least two points of material through the next move unless that move is checkmate. The mover may be ahead by at most two points of material before the offer, and the next-best move must score below +220. These thresholds are Chess Coach’s conservative policy. For example, an indirect sacrifice of another piece may still receive a star.
+
+The policy uses legal replay and engine results for both players. Desktop circles are 20×20px. Phone badges scale with board size. [Chess.com’s public description of Great and Brilliant moves](https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-etc)
 
 ## Book badges
 
@@ -52,7 +60,7 @@ Native target strength 1320–2500 still uses Stockfish's own UCI_Elo controls; 
 
 The user explicitly chose Chess.com meanings on 2026-11-16: × Miss, ? Mistake, ?? Blunder, ?! Inaccuracy. The primary [Chess.com classification reference](https://support.chess.com/en/articles/8584089-how-does-game-review-work) distinguishes a missed opportunity from an ordinary mistake. Its public definitions do not publish an exact classifier, so our depth gates/thresholds remain documented app policies and do not claim identical Chess.com results.
 
-!? is the traditional Interesting annotation, not the same as ?!. It has render/type support and coach text highlighting but no automatic interesting-move detector. !/!! also remain subjective and unassigned automatically. Missing evidence never receives an invented symbol. CoachText highlights attached annotations (Nf3?, Bb5!?) and isolated annotation tokens, while leaving ordinary English question punctuation uncolored. Book-over-best priority remains in force; verified error/Miss and supported exceptional judgments override book icons.
+!? is the traditional Interesting annotation, not the same as ?!. It has render/type support and coach text highlighting but no automatic interesting-move detector. Missing evidence never receives an invented symbol. CoachText highlights attached annotations (Nf3?, Bb5!?) and isolated annotation tokens, while leaving ordinary English question punctuation uncolored. Book-over-best priority remains in force; verified error/Miss and supported exceptional judgments override book icons.
 
 ## Borderline Blunder confirmation — refinement 2026-11-16
 

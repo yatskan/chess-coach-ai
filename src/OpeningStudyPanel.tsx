@@ -5,17 +5,17 @@ export function OpeningStudyPanel({state,step,examplesError,examplesLoaded,model
  return <section className="opening-study" aria-label="Opening study">
   <StudyHeader title={course.name} onBack={onBack}><OpeningMark/></StudyHeader>
   {modelState==='loading' && <p role="status" className="reference-provenance">Preparing plans and variation ideas with the local coach…</p>}
-  {modelState==='unavailable' && <p className="reference-provenance">Local opening lesson unavailable. <button type="button" className="coach-action-link" onClick={onRetryLesson}>Retry lesson</button></p>}
+  {modelState==='unavailable' && !course.plans && <p className="reference-provenance">Local opening lesson unavailable. <button type="button" className="coach-action-link" onClick={onRetryLesson}>Retry lesson</button></p>}
   {route.recorded && route.idea && <div className="game-opening">
    {route.idea.split('\n\n').map(text=><p key={text}><CoachText text={text}/></p>)}
   </div>}
   {!route.recorded && course.plans && <p className="game-study-note"><CoachText text={route.idea}/></p>}
-  {route.recorded && course.plans && <section className="game-opening" aria-label="Opening plans">
+  {course.plans && <section className="game-opening" aria-label="Opening plans">
    <p><strong>White’s plan.</strong> <CoachText text={course.plans.white}/></p>
    <p><strong>Black’s plan.</strong> <CoachText text={course.plans.black}/></p>
    <p><strong>What to watch.</strong> <CoachText text={course.plans.watch}/></p>
   </section>}
-  {course.modelPlans && <section className="game-opening" aria-label="Local coach opening plans">
+  {course.modelPlans && !course.plans && <section className="game-opening" aria-label="Local coach opening plans">
    <h4>{course.generatedFor===course.name ? 'Local coach' : course.generatedFor}</h4>
    <p><strong>White’s plan.</strong> <CoachText text={course.modelPlans.white}/></p>
    <p><strong>Black’s plan.</strong> <CoachText text={course.modelPlans.black}/></p>

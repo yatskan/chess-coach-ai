@@ -14,6 +14,6 @@ test('workspace divider is an accessible bounded control and does not hijack boa
  const event={key:'ArrowRight',altKey:false,ctrlKey:false,metaKey:false,shiftKey:false,defaultPrevented:false,isComposing:false};const target={closest:(selector:string)=>selector.includes('[role="separator"]')?{}:null} as unknown as Element;assert.equal(historyStep(event,target),null);
 });
 test('one board navigation strip supports play and analysis while the full-width history omits duplicate controls',()=>{
- const html=renderToStaticMarkup(createElement(BoardNavigation,{ply:2,moves,analysis:true,onNavigate:noop,onReturn:noop,onTakeBack:noop,onNewGame:noop,hasGame:true,canTakeBack:false}));assert.match(html,/Return to game/);assert.match(html,/Next analysis move/);assert.match(html,/New game/);assert.equal((html.match(/<nav/g)??[]).length,1);
+ const html=renderToStaticMarkup(createElement(BoardNavigation,{ply:2,moves,analysis:true,onNavigate:noop,onReturn:noop,onTakeBack:noop,onNewGame:noop,hasGame:true,canTakeBack:false,largeBoard:false,onToggleBoardSize:noop}));assert.match(html,/Return to game/);assert.match(html,/Next analysis move/);assert.match(html,/New game/);assert.equal((html.match(/<nav/g)??[]).length,1);
  const history=renderToStaticMarkup(createElement(MoveHistory,{moves,navigation:false,heading:false,onNavigate:noop}));assert.doesNotMatch(history,/history-navigation|<h2/);assert.match(history,/View position after 2. Nf3/);assert.match(history,/White/);assert.match(history,/Black/);
 });

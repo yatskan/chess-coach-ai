@@ -12,7 +12,10 @@ export function moveLabel(moves: readonly string[]): string {
 const plainSan = (san: string) => san.replace(/[+#!?]/g,'');
 
 export function numberedCoachMove(question:string) {
-  const match=/\b(\d+)\s*(\.{1,3}|…)\s*([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|O-O(?:-O)?)/.exec(question.replace(/[*`_]/g,''));
+  const clean=question.replace(/[*`_]/g,'').replace(
+    /\b(white|black)(?:[’']s)? (?:last )?move\s+(\d+)\s+(?=[KQRBN]?[a-h]|O-O)/gi,
+    (_,side:string,number:string)=>`${side}’s move ${number}${side.toLowerCase()==='white' ? '.':'...'}`);
+  const match=/\b(\d+)\s*(\.{1,3}|…)\s*([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|O-O(?:-O)?)/.exec(clean);
   if(!match)return;
   const ply=(Number(match[1])-1)*2+(match[2].length>1 || match[2]==='…' ? 2:1);
   return {text:match[0],ply,san:match[3]};

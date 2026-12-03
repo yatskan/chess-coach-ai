@@ -2,15 +2,31 @@ import {recordedErrorReply,moveErrorMoment} from './moveExplanation';
 import type {Exploration} from './exploration';import type {OpeningExample} from './openingExamples';import type {OpeningRoute} from './openingCourses';import type {Annotation,MoveAssessment,Observation} from './analysis';import {analysisKey,annotateMove} from './analysis';import type {CriticalMoment} from './criticalMoments';import {openingMoveNote} from './openingMoveNotes';
 import type {BrowserGame} from './browserGames';
 import type {StudyVariation} from './variations';
-import {asksForHint,asksForSolution,wantsReplyContinuation} from './coachIntent';
+import {asksForHint,asksForReason,asksForSolution,wantsReplyContinuation} from './coachIntent';
 import {recordedOpeningNotes,recordedPositionContext,recordedPositionNote} from './recordedGameNotes';
-import {asksAboutCurrentPosition} from './positionIntent';
+import {asksAboutCurrentPosition,refersToPreviousAnswer} from './positionIntent';
+import {moveLabel,numberedCoachMove,resolveCoachTarget} from './coachTarget';
 import {qualifiedAssessment} from './analysisQueue';
 import {englishRecordedNotes,isEnglishAttack} from './najdorfEnglish';
 import {errorExplanation} from './errorExplanation';
 import {isAcceleratedMaroczy,maroczyName,maroczyRecordedNotes} from './maroczyBind';
 import {alienCourseData,alienName,isAlienGambit} from './alienGambit';
 export interface OpeningGameStudy {game:OpeningExample;returnTo:Exploration;route:OpeningRoute;courseName:string;library?:boolean;openingNotes?:string[];sourceAnnotations?:ReadonlyMap<string,Annotation>}
+
+export function recordedBrowserStudy(state:Exploration|null|undefined):OpeningGameStudy|undefined {
+ for(let current=state;current;current=current.studyReturn) {
+  if(current.openingGame?.library)return current.openingGame;
+ }
+}
+
+export function recordedReasonTarget(question:string,state:Exploration,recorded:readonly string[],previous?:readonly string[]) {
+ const direct=(asksForReason(question) || asksForHint(question)) &&
+  (!!numberedCoachMove(question) || /\b(?:blunders?|mistakes?|inaccura\w*|miss(?:ed)?|(?:this|that|last) move)\b/i.test(question));
+ if(direct)return resolveCoachTarget(question,state.moves,undefined,state.cursor,undefined,[recorded]);
+ if(previous && !asksAboutCurrentPosition(question) && (refersToPreviousAnswer(question) || wantsReplyContinuation(question))) {
+  return {moves:[...previous],label:moveLabel(previous)};
+ }
+}
 export function startOpeningGame(state:Exploration,game:OpeningExample,route:OpeningRoute):Exploration {
  if(!state.lineStudy?.course || !route.examples?.some(example=>example.id===game.id))return state;
  return startGameStudy(state,{game,returnTo:state,route,courseName:state.lineStudy.course.name},[{id:'example',label:'Recorded game',start:0,moves:[...game.moves],role:'variation'}]);

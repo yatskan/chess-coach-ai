@@ -711,9 +711,29 @@ dialog .settings-start .primary-button{display:flex;align-items:center;justify-c
   .play-area:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .learning-workspace .coach-conversation { overscroll-behavior-y: auto; }
   .learning-workspace .coach-conversation p { font-size: 16px; }
+  .board { container-type: inline-size; }
+  .board .move-annotation {
+    /* 5% of an eight-file board is 40% of a square. */
+    --badge-size: clamp(9px, 5cqi, 16px);
+    top: 1px;
+    right: 1px;
+    width: var(--badge-size);
+    height: var(--badge-size);
+    min-width: 0;
+    max-width: none;
+    font-size: calc(var(--badge-size) * .72);
+    box-shadow: 0 0 0 1px #14110e40;
+    pointer-events: none;
+  }
+  .board .move-annotation:is(.best, .mistake, .miss) {
+    font-size: calc(var(--badge-size) * .88);
+  }
+  .board .book-annotation svg { width: 72%; height: 72%; }
 }
 
 .mobile-panel-tabs .phone-layout-toggle { display: none; }
+.board-controls .mobile-board-size { display: none; }
+.board-actions { display: flex; align-items: center; gap: 3px; }
 
 @media (max-width: 620px) and (min-height: 600px) {
   .mobile-panel-tabs .phone-layout-toggle {
@@ -739,12 +759,30 @@ dialog .settings-start .primary-button{display:flex;align-items:center;justify-c
     width: var(--fit-board-width);
     margin-inline: auto;
   }
+  .workspace[data-phone-layout="fit"][data-board-size="large"] {
+    --fit-board-width: min(calc(100% + 12px), calc(100svh - 270px));
+  }
+  [data-phone-layout="fit"][data-board-size="large"] :is(.board-layout, .player-row.opponent-row, .board-player.human-row) {
+    margin-inline: calc((100% - var(--fit-board-width)) / 2);
+  }
+  [data-phone-layout="fit"] .board-controls .mobile-board-size {
+    display: inline-flex;
+    width: 44px;
+    height: 40px;
+    flex: none;
+  }
+  [data-phone-layout="fit"] .board-controls .mobile-board-size[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
 
   [data-phone-layout="fit"] .learning-workspace {
     flex: 1;
     height: auto;
     min-height: 220px;
   }
+  [data-phone-layout="fit"][data-board-size="large"] .learning-workspace { min-height: 150px; }
   [data-phone-layout="fit"] .workspace-context,
   [data-phone-layout="fit"] .mobile-board-jump { display: none; }
   [data-phone-layout="fit"] .learning-workspace .coach-panel { padding: 6px 10px 0; }

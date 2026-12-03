@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {openingLessonEvidence,withGeneratedOpeningLesson} from '../src/openingLessonEvidence';
 import {decodeOpeningLesson,decodeOpeningLessonRequest} from '../src/openingLessonProtocol';
 import {validateBook} from '../src/openings';
-import {openingReply,startOpeningStudy, type OpeningCourse} from '../src/openingCourses';
+import {openingCourse,openingReply,startOpeningStudy, type OpeningCourse} from '../src/openingCourses';
 import {freePosition} from '../src/exploration';
 import {createGame} from '../src/game';
 
@@ -40,4 +40,16 @@ test('model examples are replayed from the specified anchor and never replace re
  ]})!;
  assert.deepEqual(output.illustrations,[{moves:['Nf3','Nc6'],idea:'Develop while putting pressure on e5.'}]);
  assert.equal(decodeOpeningLessonRequest({name:'Open game',anchor:['e4','Qh4'],branches:[]}),null);
+});
+
+test('a transposed Kan Knight position has both reviewed plans and legal comparison lines before Ollama answers',()=>{
+ const book=validateBook(JSON.parse(readFileSync(new URL('../public/opening-book.json',import.meta.url),'utf8')));
+ const moves=['e4','c5','Nc3','e6','Nf3','a6','d4','cxd4','Nxd4','Qc7'];
+ const course=openingCourse(moves,book)!;
+ assert.equal(course.name,'Sicilian Defense: Kan Variation, Knight Variation');
+ const input=openingLessonEvidence(course,book)!;
+ assert.deepEqual(input.branches.map(branch=>branch.moves[9]),['Qc7','b5']);
+ assert.ok(input.context?.some(text=>text.includes('Bb7')));
+ const state=startOpeningStudy(freePosition(createGame('w',1200),[],null),course);
+ assert.match(openingReply(state,book,new Map(),'What are the main ideas for both sides?'),/White’s plan.*Nc3 backs up e4.*Black’s plan.*Bb7/s);
 });

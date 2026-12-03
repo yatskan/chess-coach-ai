@@ -52,7 +52,7 @@ import type {OpeningRoute} from './openingCourses';
 import {momentFor} from './criticalMoments';
 import {OpeningGameStudyPanel} from './OpeningGameStudyPanel';
 import {OpeningGameCard} from './OpeningGameCard';
-import {startBrowserGame,startOpeningGame,returnToOpening,returnFromOpeningGameToAnalysis,gameStudyReply} from './openingGameStudy';
+import {startBrowserGame,startOpeningGame,returnToOpening,returnFromOpeningGameToAnalysis,gameStudyReply,recordedBrowserStudy,recordedReasonTarget} from './openingGameStudy';
 import {GameBrowser} from './GameBrowser';
 import type {BrowserGame} from './browserGames';
 import {lichessCallbackPending} from './gameBrowserSources';
@@ -123,7 +123,7 @@ export function App() {
   const [coachMode, setCoachMode] = useState<CoachMode>(() => {
     try { const value = localStorage.getItem('chess-coach.coach.v1'); return value === 'heavy' || value === 'none' ? value : 'light'; } catch { return 'light'; }
   });
-  const [chat, setChat] = useState<{ id:string; gameId:string; sessionId:string;studyId?:string;proposal?:ProposalDiscussion;recorded?:RecordedLine;reply?:string;pieceHint?:Color;replyContinuation?:MoveReference; scope:'game'|'analysis'; key:string; moves:string[];viewedMoves?:string[];viewedLabel?:string; question:string; answerQuestion?:string;topic?:CoachTopic;subject?:string;previousTurn?:CoachTurn; explainMore?:boolean; beforeReply?:boolean; label:string; error?:string; related:boolean;opening?:boolean;learning?:PositionLearning;intent?:'position'|'proposal'|'attempt';attempt?:LearningAttempt }[]>([]);
+  const [chat, setChat] = useState<{ id:string; gameId:string; sessionId:string;studyId?:string;proposal?:ProposalDiscussion;recorded?:RecordedLine;moveReview?:boolean;reply?:string;pieceHint?:Color;replyContinuation?:MoveReference; scope:'game'|'analysis'; key:string; moves:string[];viewedMoves?:string[];viewedLabel?:string; question:string; answerQuestion?:string;topic?:CoachTopic;subject?:string;previousTurn?:CoachTurn; explainMore?:boolean; beforeReply?:boolean; label:string; error?:string; related:boolean;opening?:boolean;learning?:PositionLearning;intent?:'position'|'proposal'|'attempt';attempt?:LearningAttempt }[]>([]);
   const [exploration,setExploration] = useState<Exploration|null>(null);
   const game=practiceGame ?? (exploration ? studyOwner:null);
   const [gamesOpen,setGamesOpen]=useState(lichessCallbackPending);
@@ -147,6 +147,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(()=>!initial.game && !lichessCallbackPending());
   const [mobileView,setMobileView]=useState<'coach'|'moves'>('coach');
   const [phoneLayout,setPhoneLayout]=useState<'fit'|'expanded'>('fit');
+  const [largePhoneBoard,setLargePhoneBoard]=useState(false);
   const [detailsTab,setDetailsTab]=useState<'moves'|'evaluation'>('moves');
   const [historyCollapsed,setHistoryCollapsed]=useState(false);
   const [coachRatio,setCoachRatio]=useState(()=>{try{const value=Number(localStorage.getItem('chess-coach.coach-ratio.v1'));return value>=40&&value<=80?value:65;}catch{return 65;}});
@@ -185,7 +186,7 @@ export function App() {
     if(activeGameId && phoneLayout==='fit' && window.matchMedia('(max-width: 620px) and (min-height: 600px)').matches) {
       workspaceElement.current?.scrollIntoView({block:'start'});
     }
-  },[activeGameId,focusedStudy,inAnalysis,phoneLayout]);
+  },[activeGameId,focusedStudy,inAnalysis,phoneLayout,largePhoneBoard]);
   const positionMode=!!branch?.editable;
   const [lineRequest,setLineRequest]=useState<{branchId:string;key:string;selected?:string;studyId:string}|null>(null);
   const conversationId=lineRequest?.studyId ?? studyConversation(branch);
@@ -298,7 +299,7 @@ export function App() {
   const captures = useMemo(() => capturedBy(chess), [chess]);
   const historicalEvidence=new Map([...gameAnalysis.assessments,...branchAnalysis.assessments]);
   const story=positionMode && !branch?.lineStudy && !branch?.source ? positionStory(viewMoves,human,bookData,historicalEvidence):null;
-  const importedStudy=branch?.openingGame?.library ? branch.openingGame:branch?.studyReturn?.openingGame?.library ? branch.studyReturn.openingGame:undefined;
+  const importedStudy=recordedBrowserStudy(branch);
   const activeCourse=branch?.lineStudy?.course;
   const lessonRequest=useMemo(()=>activeCourse && !activeCourse.generatedFor ? openingLessonEvidence(activeCourse,bookData):null,[activeCourse,bookData]);
   const publishOpeningLesson=useCallback((source:OpeningCourse,lesson:OpeningCourse)=>{
@@ -419,14 +420,18 @@ export function App() {
                 hintBoard.isGameOver() ? 'The game is over at this position.':
                 hintBoard.turn()!==item.pieceHint ? `It’s ${colorName(hintBoard.turn())}’s turn at this position.`:
                 hintError || context.observation || !activeQuestion ? 'I couldn’t verify a piece hint for this position.':'I’m checking which piece to highlight…');
-              const reply= item.error ?? item.reply ?? (pieceReply || undefined) ?? hintReply ?? continuationReply ?? (item.related || item.proposal ? '' : branch?.openingGame ? gameStudyReply(branch,item.intent==='position'?viewedMoves:item.moves,historicalEvidence,query,item.explainMore,item.intent==='position'?context.viewed.observation:context.observation,item.previousTurn?.answer):branch?.lineStudy?.course ? openingReply({...branch,moves:[...viewedMoves],cursor:viewedMoves.length},bookData,historicalEvidence,query,item.previousTurn?.answer):candidateDiscussion ? studyReply({...branch!,moves:[...discussionMoves],cursor:discussionMoves.length,activeVariation:discussionLine?.id ?? branch!.activeVariation},branchAnalysis.observations,branchAnalysis.assessments,query):coachReply(context,query) || opportunity?.hint || '');
+              const reviewReply=item.moveReview ? recordedErrorReply(item.moves,historicalEvidence,importedStudy?[importedStudy.game]:[],
+                {more:!!item.explainMore,hint:asksForHint(query),imported:true,previousAnswer:item.previousTurn?.answer}) ??
+                (!item.moves.length ? 'Select a move to review.' : historicalEvidence.has(item.key) ? `The checked comparison doesn’t mark ${item.label} as an error.` :
+                  hintError ? `I couldn’t complete the comparison for ${item.label}.` : `I’m checking ${item.label} and its stronger alternative…`) : undefined;
+              const reply= item.error ?? reviewReply ?? item.reply ?? (pieceReply || undefined) ?? hintReply ?? continuationReply ?? (item.related || item.proposal ? '' : branch?.openingGame ? gameStudyReply(branch,item.intent==='position'?viewedMoves:item.moves,historicalEvidence,query,item.explainMore,item.intent==='position'?context.viewed.observation:context.observation,item.previousTurn?.answer):branch?.lineStudy?.course ? openingReply({...branch,moves:[...viewedMoves],cursor:viewedMoves.length},bookData,historicalEvidence,query,item.previousTurn?.answer):candidateDiscussion ? studyReply({...branch!,moves:[...discussionMoves],cursor:discussionMoves.length,activeVariation:discussionLine?.id ?? branch!.activeVariation},branchAnalysis.observations,branchAnalysis.assessments,query):coachReply(context,query) || opportunity?.hint || '');
               const demo= !item.recorded && !item.proposal && !item.error && !item.related && !item.intent && !item.reply && !item.pieceHint && !hintReply && !continuationReply && !positionMode && !branch?.openingGame ? coachDemonstration(context,query,reply) : null;
-              const studyReason=!!branch?.openingGame?.library && !item.error && !item.reply && !item.proposal && !item.recorded &&
-                !item.related && !item.intent && !asksForHint(query) && (asksForReason(query) || item.explainMore);
+              const studyReason=(item.moveReview || !!branch?.openingGame?.library && (asksForReason(query) || item.explainMore)) &&
+                !item.error && !item.reply && !item.proposal && !item.recorded && !item.related && !item.intent && !asksForHint(query);
               const comparison=studyReason ? recordedErrorLines(item.moves,historicalEvidence.get(item.key)):[];
               const opened=demo ? openedDemonstration(demo):null;
               const openingPlanQuestion=!!branch?.lineStudy?.course && asksForPlan(query);
-              const isManualReply=activeQuestion && !item.reply && !item.pieceHint && !item.error && !item.related && !item.proposal && !item.recorded && !item.replyContinuation && (!branch?.openingGame || studyReason) && (!branch?.lineStudy || openingPlanQuestion) && !item.opening && !item.attempt;
+              const isManualReply=activeQuestion && !item.moveReview && !item.reply && !item.pieceHint && !item.error && !item.related && !item.proposal && !item.recorded && !item.replyContinuation && (!branch?.openingGame || studyReason) && (!branch?.lineStudy || openingPlanQuestion) && !item.opening && !item.attempt;
               const guideLine=isManualReply && branch?.replyLesson && branch.variations?.find(line=>line.moves.length>=item.moves.length && item.moves.every((san,index)=>line.moves[index]===san));
               const guideFacts=branch && guideLine ? [item.moves.length,item.moves.length-1].filter(ply=>ply>guideLine.start).map(ply=>guideNarration({...branch,moves:guideLine.moves,cursor:ply,activeVariation:guideLine.id})):undefined;
               const modelRequest=isManualReply ? localCoachEvidence(context,query,location.label,reply,{hintOnly:!!hintReply || !!item.reply,previous:item.previousTurn,guideFacts}):undefined;
@@ -567,7 +572,7 @@ export function App() {
   }
   function openRecordedStudyLines(lines:ReturnType<typeof recordedErrorLines>,reference:MoveReference) {
     setExploration(current=>{
-      if(!(current?.openingGame || current?.studyReturn?.openingGame) || !lines.length)return current;
+      if(!current || !(current.openingGame || current.studyReturn?.openingGame || recordedBrowserStudy(current)) || !lines.length)return current;
       const root=lines[0].moves.slice(0,lines[0].start);
       const source=editPosition({...current,openingGame:undefined,moves:[...root],cursor:root.length},human);
       const next=startRecordedLineStudy(source,lines,reference);
@@ -658,6 +663,22 @@ export function App() {
     if(!game) return;
     const scope=branch ? 'analysis' : 'game';
     const opening=branch?.lineStudy?.course;
+    if(branch && importedStudy && !opening && !asksForPieceHint(question)) {
+      const previous=lastBranchQuestion?.moveReview ? lastBranchQuestion:undefined;
+      const query=continuedReasonQuestion(question,previous?.answerQuestion ?? previous?.question);
+      const target=recordedReasonTarget(query,branch,importedStudy.game.moves,previous?.moves);
+      if(target) {
+        const key=analysisKey(target.moves);
+        const prior=previous?.key===key ? previous:undefined;
+        const shown=prior && !asksForHint(prior.answerQuestion ?? prior.question) ? shownCoachAnswers.current.get(prior.id)?.text:undefined;
+        const previousTurn=prior && shown && !shown.startsWith('I’m checking') ?
+          {question:prior.question,answer:shown.slice(0,1600),topic:'reason' as const}:undefined;
+        setChat(current=>[...current.slice(-99),{id:crypto.randomUUID(),gameId:game.id,sessionId:branch.id,studyId:conversationId,scope,key,
+          moves:target.moves,viewedMoves:[...viewMoves],question,answerQuestion:query,label:target.label,error:target.error,
+          moveReview:true,related:false,explainMore:!!previousTurn,previousTurn}]);
+        return;
+      }
+    }
     const gameOpening=branch?.openingGame?.library && course?.plans ? course:undefined;
     const overview=gameOpening && !asksForHint(question) && !asksForReason(question) && !openingDepthQuestion(question)
       ? openingOverviewReply(gameOpening,gameOpening.routes[0],question):undefined;
@@ -803,7 +824,8 @@ export function App() {
     const started = performance.now();
     const timer = setTimeout(() => {
       try {
-        engine = new StockfishAnalysis({ role: 'opponent', strength: practiceGame.strength });
+        const network = window.matchMedia('(pointer: coarse)').matches ? 'lite' : 'full';
+        engine = new StockfishAnalysis({ role: 'opponent', strength: practiceGame.strength, network });
         void engine.choose(practiceGame.moves).then(move => {
           if (!active || !move) return;
           const result = { ...request, move };
@@ -884,7 +906,7 @@ export function App() {
       <button type="button" className="header-setup" aria-label="Game settings" onClick={()=>setSettingsOpen(true)}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--surface)"/><circle cx="15" cy="17" r="3" fill="var(--surface)"/></svg><span>Setup</span></button></div>
     </header>
     <main>
-      <div className="workspace" ref={workspaceElement} data-phone-layout={phoneLayout} data-studying={inAnalysis}>
+      <div className="workspace" ref={workspaceElement} data-phone-layout={phoneLayout} data-studying={inAnalysis} data-board-size={largePhoneBoard?'large':'standard'}>
         <section ref={playArea} className="play-area" aria-label="Play chess" tabIndex={-1}>
           <div className="player-row opponent-row"><span className="player-identity"><Piece type="n" color={human==='w'?'b':'w'}/><span>{branch?.source?`${branch.source.white} – ${branch.source.black}`:game?`Computer · ${game.strength}`:'Practice computer'}</span></span><span className="turn-status" role="status" aria-live="polite">{workerError?'Computer paused':status}</span>{pending&&!workerError&&<span className="thinking-indicator" aria-label="Computer is thinking"><i/><i/><i/></span>}<div className="computer-captures"><CapturedPieces pieces={captures[human==='w'?'b':'w']} color={human} owner={branch?(human==='w'?'Black':'White'):'Computer'}/></div></div>
           <div className={`board-layout ${display.eval || branch ? 'has-eval' : ''} ${branch ? 'analysis-mode' : ''}`}>
@@ -892,7 +914,7 @@ export function App() {
             <Board key={orientation} chess={chess} theme={boardTheme} orientation={orientation} selected={selected} onSquare={selectSquare} canMove={canMove} historyKeysEnabled={!!game && !canMove} highlights={hintOnBoard ? undefined:guideHighlights(branch)} hintSquare={hintedPiece?.square} annotation={annotations.get(viewMoves.length - 1)} book={books.get(viewMoves.length - 1)} recentAnnotations={reviewing || branch ? undefined : annotations} recentBooks={reviewing || branch ? undefined : books} />
           </div>
           <div className="board-player human-row"><span>{branch?.source?(human==='w'?'White':'Black'):`You · ${human==='w'?'White':'Black'}`}</span><div className="user-captures"><CapturedPieces pieces={captures[human]} color={human==='w'?'b':'w'} owner={branch?(human==='w'?'White':'Black'):'You'}/></div><span className="board-progress">{branch?.cursor??viewedPly}/{historyMoves.length}</span></div>
-          <BoardNavigation ply={branch?.cursor??viewedPly} moves={historyMoves} analysis={!!branch} hasGame={!!game} onNavigate={branch?navigateAnalysis:navigate} onReturn={branch?returnToGame:reviewing?()=>setCursor(null):undefined} canTakeBack={!!game?.moves.length&&!branch} onTakeBack={setupProps.onTakeBack} onNewGame={()=>game?setupProps.onNewGame():setSettingsOpen(true)}/>
+          <BoardNavigation ply={branch?.cursor??viewedPly} moves={historyMoves} analysis={!!branch} hasGame={!!game} onNavigate={branch?navigateAnalysis:navigate} onReturn={branch?returnToGame:reviewing?()=>setCursor(null):undefined} canTakeBack={!!game?.moves.length&&!branch} onTakeBack={setupProps.onTakeBack} onNewGame={()=>game?setupProps.onNewGame():setSettingsOpen(true)} largeBoard={largePhoneBoard} onToggleBoardSize={()=>setLargePhoneBoard(large=>!large)}/>
           {workerError && <div className="error-notice" role="alert">{workerError} <button onClick={() => setRetry(value => value + 1)}>Retry move</button></div>}
           {notice && <p className="notice" role="status">{notice}</p>}
         </section>

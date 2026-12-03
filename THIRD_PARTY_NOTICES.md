@@ -8,7 +8,7 @@ MIT does not cover Stockfish, the other libraries, artwork, or game records belo
 
 ## Stockfish is fetched, not bundled
 
-Stockfish is GNU GPL v3. This repository does not contain the engine binary or its network weights. `npm ci` installs the pinned npm package `stockfish@19.0.1`, and `scripts/prepare-engine.mjs` copies the unmodified full-network single-threaded browser build into `public/engine/`. That directory is gitignored. The GPL text, copyright, and source links are in the Stockfish section below, and the prepare script writes the same notices next to the engine files.
+Stockfish is GNU GPL v3. This repository does not contain the engine binary or its network weights. `npm ci` installs the pinned npm package `stockfish@19.0.1`, and `scripts/prepare-engine.mjs` copies the unmodified full-network and Lite single-threaded browser builds into `public/engine/`. That directory is gitignored. The GPL text, copyright, and source links are in the Stockfish section below, and the prepare script writes the same notices next to the engine files.
 
 Shipping a build that includes those engine files means Stockfish's GPL terms apply to the engine. How the GPL applies to a combined distribution depends on how you ship it; the MIT license on this repository is not a grant to relicense Stockfish.
 
@@ -145,16 +145,16 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## Stockfish.js 19.0.1 (Stockfish 19 full-network single-threaded)
+## Stockfish.js 19.0.1 (Stockfish 19 full and Lite single-threaded)
 
 Copyright 2026 Chess.com, LLC. Based on Stockfish by T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other contributors. GPLv3. The original engine header is preserved unchanged.
 
-The selected runtime is the unmodified `stockfish-19-single.js` (28,130 bytes) and matching full-network `.wasm` (99,169,054 bytes), copied from pinned npm package `stockfish@19.0.1` into ignored `public/engine/`. The previous Lite runtime is no longer referenced by the app; older generated Lite files may remain locally from the earlier checkpoint. Package-lock.json records package integrity. Prepare scripts also place the full licence and these source details next to the engine. No binaries, weights or networks are committed to Git.
+The selected runtime is the unmodified `stockfish-19-single.js` (28,130 bytes) and matching full-network `.wasm` (99,169,054 bytes), copied from pinned npm package `stockfish@19.0.1` into ignored `public/engine/`. The touch-first opponent uses the unmodified `stockfish-19-lite-single.js` (28,230 bytes) and matching Lite `.wasm` (1,845,971 bytes) from the same package. Package-lock.json records package integrity. Prepare scripts also place the full licence and these source details next to the engine. No binaries, weights or networks are committed to Git.
 
 - Corresponding source/build instructions: https://github.com/nmrugg/stockfish.js/tree/v19.0.1
 - Source archive: https://github.com/nmrugg/stockfish.js/archive/refs/tags/v19.0.1.tar.gz
 - Exact release: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.1 (commit `0d5dd79`)
-- Network/build provenance: the exact full-engine source and release above (the former Lite-network attribution does not apply to the newly selected full build).
+- Network/build provenance: the exact source and release above cover both networks.
 - Upstream Stockfish: https://github.com/official-stockfish/Stockfish
 
 ```text

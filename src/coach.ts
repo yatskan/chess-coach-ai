@@ -90,7 +90,7 @@ function evidence(context: CoachContext) {
     assessment.best.key === analysisKey(context.moves.slice(0, -1)) && assessment.best.depth >= 16 && assessment.played.depth === assessment.best.depth ? assessment : undefined;
   const annotation = annotateMove(valid);
   const grade = annotation && ['blunder','mistake','miss','inaccuracy'].includes(annotation.kind) ? annotation : null;
-  return { board, last, assessment: valid, grade };
+  return { board, last, assessment: valid, grade, annotation };
 }
 
 export function describeMove(context: CoachContext): string {
@@ -148,9 +148,10 @@ The useful starting point is the center: which pawns can you support or challeng
 
 export function coachComment(context: CoachContext, mode: CoachMode): string | null {
   if (mode === 'none' || !context.moves.length) return null;
-  const { grade, assessment, last } = evidence(context);
+  const { grade, assessment, last, annotation } = evidence(context);
   const opening = openingContext(context.moves, context.book);
-  const strong = criticalBest(context),moment=criticalMoment(context.moves,assessment);
+  const exceptional = annotation?.kind === 'great' || annotation?.kind === 'brilliant' ? annotation : null;
+  const strong = exceptional || criticalBest(context),moment=criticalMoment(context.moves,assessment);
   if (mode === 'light') {
     if (context.human && last?.color !== context.human && !moment) return null;
     if (!assessment || (!grade && !strong && !(opening?.departure && opening.name))) return null;
@@ -158,7 +159,7 @@ export function coachComment(context: CoachContext, mode: CoachMode): string | n
     // Light interruptions retain their separate significant-loss attention rule.
     if (grade?.kind === 'inaccuracy' && (!moment || moment.loss<120)) return null;
   }
-  const parts: string[] = [];
+  const parts: string[] = exceptional && last ? [`${last.san}${exceptional.symbol} · ${exceptional.label}. ${exceptional.detail}`] : [];
   if(moment)return [grade?formatErrorComment(grade,moment.lead):moment.lead,...moment.details.slice(0,moment.loss>=100?1:0)].filter(Boolean).join('\n\n');
   if (grade) {
     const facts=inspectTactic(assessment),comment=formatErrorComment(grade,facts ? tacticLead(facts,context.human):null);
@@ -250,13 +251,18 @@ export function coachReply(context: CoachContext, question: string): string {
 
   if(context.intent==='attempt' && context.attemptContext)return attemptReply(context.attemptContext,question);
   const q = question.toLowerCase();
-  const { assessment, grade, board, last } = evidence(context);
+  const { assessment, grade, board, last, annotation } = evidence(context);
   if(context.intent==='proposal') {
     if(!last || !assessment)return 'Checking that move from the position you selected…';
     const facts=inspectTactic(assessment),first=facts?.steps[0];
     if(grade && !facts?.mate && first?.captured && facts?.consequences?.capture?.index===0)return `${last.san} would let the ${names[first.piece]} on ${first.from} capture ${context.human===assessment.mover ? 'your':`${side(assessment.mover)}’s`} ${names[first.captured]} on ${first.to}.`;
     if(grade)return facts ? tacticLead(facts,context.human) ?? '':'';
     return structuralCandidate(context.moves.slice(0,-1),last.lan,assessment.best) ?? candidateIdea(context.moves.slice(0,-1),last.lan) ?? `We can explore ${last.san} and check the replies from there.`;
+  }
+  if(last && (annotation?.kind==='great' || annotation?.kind==='brilliant') &&
+    /\b(?:great|brilliant|strong|good|sacrifice)\b/i.test(question) && !asksForHint(question)) {
+    return [`${last.san}${annotation.symbol} · ${annotation.label}. ${annotation.detail}`,
+      annotation.kind==='great' && candidateIdea(context.moves.slice(0,-1),last.lan)].filter(Boolean).join(' ');
   }
   const factualQuestion=!asksForHint(question) && !asksForReason(question) && /\b(?:eval|evaluation|score|opening|theory|book|what piece moved)\b/i.test(question);
   if(context.analyzingPosition && !context.offeredLine && !factualQuestion && !asksForBetterAlternative(question))return positionReply(context.moves,context.human,context.observation,question,context.learning);
