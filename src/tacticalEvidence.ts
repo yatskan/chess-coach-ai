@@ -165,6 +165,7 @@ export function tacticLead(evidence:TacticEvidence,human?:Color):string|null {
   }
   if(facts?.capture && (facts.capture.index===0 || facts.capture.movedPiece || facts.capture.abandonedDefender)) {
     const capture=facts.capture;
+    if(capture.blockedDefender)return `${san} cuts off ${pieces} ${pieceNames[capture.blockedDefender.piece]} on ${capture.blockedDefender.square} from the ${pieceNames[capture.victim]} on ${capture.square}.`;
     if(capture.abandonedDefender)return `${san} removes the defender of ${pieces} ${pieceNames[capture.victim]} on ${capture.origin}, letting ${who} capture it for a material gain.`;
     return `${san} leaves ${pieces} ${pieceNames[capture.victim]} on ${capture.origin} vulnerable to a capture that wins material for ${who}.`;
   }
@@ -212,6 +213,7 @@ export function tacticHint(evidence:TacticEvidence,human?:Color):string {
   if(evidence.consequences?.missedPawnRecovery)return `${tacticLead(evidence,human)} What ${evidence.consequences.missedPawnRecovery.check?'checking ':''}capture is available to that pawn?`;
   if(evidence.consequences?.checkingFork?.preparation)return `${tacticLead(evidence,human)} Look for an approach that threatens both pieces; the first move need not be check.`;
   if(evidence.consequences?.centralTempo)return `${tacticLead(evidence,human)} Think about the central squares gained and the time needed to develop that knight again.`;
+  if(evidence.consequences?.capture?.blockedDefender)return `${tacticLead(evidence,human)} What can ${actor(evidence.beneficiary,human)} take now?`;
   const who=actor(evidence.beneficiary,human);
   if(evidence.missedMate)return `${human && evidence.mover===human ? 'You had' : `${actor(evidence.mover,human,true)} had`} a forced mating opportunity before ${evidence.san}. Look for a check that limits the king’s escape squares.`;
   if(evidence.stalemate)return `${evidence.san} leaves ${actor(evidence.beneficiary,human)} with no legal moves, but the king isn’t in check. What does that mean for the result?`;
@@ -259,6 +261,8 @@ export function tacticSummary(evidence:TacticEvidence,human?:Color):string {
   }
   const first=evidence.steps[0],who=actor(evidence.beneficiary,human),pieces=possessive(evidence.mover,human);
   const lead=tacticLead(evidence,human);
+  const capture=evidence.consequences?.capture;
+  if(capture?.blockedDefender)return `${lead} ${colorName(evidence.beneficiary)} can now take it with ${first.label}.`;
   if(evidence.consequences?.securedPawn || evidence.consequences?.checkingFork || evidence.consequences?.capture && (evidence.consequences.capture.index===0 || evidence.consequences.capture.movedPiece || evidence.consequences.capture.abandonedDefender))return lead ?? '';
   if(evidence.missedMate)return `${evidence.san} misses a mating opportunity. Compare the mating line that was available before the move.`;
   if(evidence.stalemate)return `${evidence.san} causes stalemate: the king isn’t in check, but there is no legal move. The game is drawn.`;
@@ -321,6 +325,8 @@ export function tacticExplanation(evidence:TacticEvidence,human?:Color,options:{
   if(evidence.consequences?.queenRecapture){const idea=evidence.consequences.queenRecapture;return `The pawn can be recaptured: ${idea.capture} ${idea.recapture} restores the material balance of that exchange. The drawback is ${idea.development}, developing a knight to ${idea.to} with an attack on the queen on ${idea.queen}. This illustrates a possible queen recapture; the opponent can choose a different plan. ${evidence.comparison?`Compare ${evidence.comparison.bestSan} before ${evidence.san}, settling the central exchange first.`:''}`;}
   const who=actor(evidence.beneficiary,human),pieces=possessive(evidence.mover,human);
   const first=evidence.steps[0];
+  const blocked=evidence.consequences?.capture?.blockedDefender;
+  if(blocked)return `After ${first.label}, the ${pieceNames[blocked.piece]} on ${blocked.square} can’t recapture through its own piece on ${evidence.to}.`;
   if(evidence.consequences?.securedPawn) {
     const pawn=evidence.consequences.securedPawn;
     return `${tacticLead(evidence,human)} The pawn on ${pawn.defender} now defends ${pawn.square}; trying ${pawn.recapture} is met by ${pawn.reply}, taking the recapturing piece. Recovering the pawn before it gained that support was the stronger opportunity.`;

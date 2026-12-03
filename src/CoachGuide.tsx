@@ -8,7 +8,6 @@ import {CoachDetails} from './CoachDetails';
 export function CoachGuide({
   title,
   overview,
-  comparison,
   stepText,
   step,
   total,
@@ -29,7 +28,6 @@ export function CoachGuide({
 }: {
   title: string;
   overview: string;
-  comparison?: string;
   stepText: string;
   step: number;
   total: number;
@@ -84,7 +82,6 @@ export function CoachGuide({
       </div>
       {onRetry && variations?.some(line=>line.check?.state==='unavailable') && <button type="button" onClick={onRetry}>Retry continuation check</button>}
 
-      {comparison && <p className="guide-reply-comparison"><CoachText text={comparison}/></p>}
       {overview && (
         <p>
           <CoachText text={overview} moves={moves} onMove={onNavigate} currentPly={step} variations={variations} onReference={onReference}/>

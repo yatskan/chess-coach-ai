@@ -61,6 +61,9 @@ export function gameStudyNote(state:Exploration,assessments:ReadonlyMap<string,M
  const englishNote=!study.library && isEnglishAttack(study.game.moves) && path.every((san,index)=>san===study.game.moves[index]) && englishRecordedNotes(study.game.moves)[state.cursor];
  if(englishNote)return englishNote;
  if(study.library){
+  const assessment=assessments.get(analysisKey(path));
+  const grade=qualifiedAssessment(path,assessment) ? annotateMove(assessment):null;
+  if(grade?.detail && (grade.kind==='brilliant' || grade.kind==='great'))return `${moveLabel(path)}${grade.symbol} · ${grade.label}. ${grade.detail}`;
   const openingNote=path.every((san,index)=>san===study.game.moves[index]) ? study.route.notes?.[state.cursor]:undefined;
   return recordedErrorReply(path,assessments,[study.game],{more:false,hint:false,imported:true,overview:true}) ?? openingNote ?? recordedPositionNote(path) ?? '';
  }

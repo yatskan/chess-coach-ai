@@ -70,6 +70,14 @@ function judgement(kind: 'blunder' | 'mistake' | 'inaccuracy', detail: string): 
     label: kind === 'blunder' ? 'Blunder' : kind === 'mistake' ? 'Mistake' : 'Inaccuracy', detail };
 }
 
+function completesMatingLine(board: Chess, tail: readonly string[], winner: Color): boolean {
+  for (const uci of tail) {
+    if (board.isGameOver()) return false;
+    board.move(uci);
+  }
+  return board.turn() !== winner && board.isCheckmate();
+}
+
 function exceptionalBest(assessment: MoveAssessment, first: AnalysisLine): Annotation | undefined {
   const {best, mover, move, played, afterFen} = assessment;
   const second = best.lines[1];
@@ -78,10 +86,19 @@ function exceptionalBest(assessment: MoveAssessment, first: AnalysisLine): Annot
   const moverScore = (score: Score) => score.kind === 'cp' ? score.value * (mover === 'w' ? 1 : -1) :
     score.winner === mover ? Infinity : -Infinity;
   const top = moverScore(first.score), alternative = moverScore(second.score);
-  if (top < -40 || moverScore(played.score) !== top || alternative > top || alternative >= 220 ||
-      first.score.kind === 'mate' && first.score.moves <= 1) return;
+  if (top < -40 || moverScore(played.score) !== top || alternative > top ||
+      first.score.kind === 'mate' && (first.score.moves <= 1 || played.score.kind !== 'mate' || played.score.moves !== first.score.moves)) return;
+
   const wins = top >= 180 && alternative <= 50;
   const saves = top >= -40 && alternative <= -200;
+  const substantialGain = first.score.kind === 'cp' && second.score.kind === 'cp' &&
+    winPercent(top) - winPercent(alternative) >= 15;
+  const mateIn = first.score.kind === 'mate' && first.score.winner === mover &&
+    !(second.score.kind === 'mate' && second.score.winner === mover) &&
+    first.pv.length === 2 * first.score.moves - 1 ? first.score.moves : 0;
+  const competitiveSacrifice = first.score.kind === 'cp' && top >= 0 && alternative < 220 && first.pv.length >= 3;
+  if (!wins && !saves && !substantialGain && !mateIn && !competitiveSacrifice) return;
+
   try {
     const board = new Chess(best.fen);
     if (board.turn() !== mover || board.isGameOver()) return;
@@ -91,25 +108,33 @@ function exceptionalBest(assessment: MoveAssessment, first: AnalysisLine): Annot
     if (board.fen() !== afterFen || assessment.key !== [best.key, offer.san].filter(Boolean).join(' ') ||
         board.isGameOver() || offer.promotion) return;
     const captureValue = offer.captured ? pieceValue[offer.captured] : 0;
-    if (top >= 0 && pieceValue[offer.piece] - captureValue >= 2 && first.pv.length >= 3) {
+    const offeredMaterial = pieceValue[offer.piece] - captureValue;
+    if ((mateIn || competitiveSacrifice) && offeredMaterial >= 2) {
       const materialAfterOffer = board.board().flat().reduce((balance, piece) =>
         balance + (piece ? pieceValue[piece.type] * (piece.color === mover ? 1 : -1) : 0), 0);
-      if (materialAfterOffer - captureValue <= 2) {
+      if (mateIn || materialAfterOffer - captureValue <= 2) {
+        const forcedAcceptance = mateIn > 0 && board.moves().length === 1;
         const acceptance = board.move(first.pv[1]);
         if (acceptance.to === offer.to && acceptance.captured === offer.piece) {
           const followUp = board.move(first.pv[2]);
           const immediateRecovery = followUp.captured ? pieceValue[followUp.captured] : 0;
-          if (!followUp.promotion && (pieceValue[offer.piece] - captureValue - immediateRecovery >= 2 || board.isCheckmate())) {
-            return {symbol:'!!',kind:'brilliant',label:'Brilliant move',
+          if (!followUp.promotion && (offeredMaterial - immediateRecovery >= 2 || board.isCheckmate())) {
+            if (mateIn && completesMatingLine(board, first.pv.slice(3), mover)) {
+              const accept = forcedAcceptance ? `${acceptance.san} is forced.` : `${acceptance.san} accepts the sacrifice.`;
+              const finish = mateIn === 2 ? `${followUp.san} delivers mate.` : `The sacrifice forces mate in ${mateIn} moves.`;
+              return {symbol:'!!',kind:'brilliant',label:'Brilliant move',detail:`${accept} ${finish}`};
+            }
+            if (!mateIn) return {symbol:'!!',kind:'brilliant',label:'Brilliant move',
               detail:`${acceptance.san} accepts the sacrifice, and ${followUp.san} continues a sound line at depth ${best.depth}.`};
           }
         }
       }
     }
-    if (captureValue <= 1 && (wins || saves)) {
-      return {symbol:'!',kind:'great',label:'Great move',
-        detail: wins ? `The only move that kept a winning advantage at depth ${best.depth}. The next choice was ${runnerUp.san}.` :
-          `The only move that avoided a losing position at depth ${best.depth}. The next choice was ${runnerUp.san}.`};
+    if (captureValue <= 1 && (wins || saves || substantialGain)) {
+      const detail = wins ? `The only move that kept a winning advantage in this comparison. The next choice was ${runnerUp.san}.` :
+        saves ? `The only move that avoided a losing position in this comparison. The next choice was ${runnerUp.san}.` :
+        `Keeps a much stronger position than ${runnerUp.san}, the next-best move.`;
+      return {symbol:'!',kind:'great',label:'Great move',detail};
     }
   } catch { /* Inconsistent chess evidence cannot support an exceptional label. */ }
 }

@@ -274,8 +274,18 @@ dialog .setup-card { border: 0; padding: 0; }
 .coach-notation { color: #8dd7ed; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .move-annotation.best { background: #278246; color: #fff; font-size: 14px; text-shadow: none; }
 .history-annotation.best { color: #8de0a7; font-size: 10px; }
-.move-annotation.great, .move-annotation.brilliant { background: #8de0a7; color: #102b1a; }
-.history-annotation.great, .history-annotation.brilliant { color: #8de0a7; }
+:is(.move-annotation, .history-annotation):is(.great, .brilliant) { background: #2563c7; color: #fff; }
+.history-annotation:is(.great, .brilliant) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3em;
+  height: 1.3em;
+  padding-inline: .2em;
+  border-radius: 999px;
+  vertical-align: middle;
+  line-height: 1;
+}
 
 .analysis-mode { --board-light: #f3eddf; --board-dark: #b9ac94; --board-last-light: #f6e7ba; --board-last-dark: #d9c68d; }
 .analysis-mode .board-frame { border-color: #8a9b9a; }

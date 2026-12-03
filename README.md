@@ -42,7 +42,7 @@ CHESS_COACH_OLLAMA_MODEL=off npm run dev
 ## What it does
 
 - Untimed games against Stockfish, as White or Black. A **500–2500** slider sets the practice strength before the game. From Stockfish’s native Elo floor (about 1320) upward, the app passes that number to Stockfish’s `UCI_Elo` control. Below that floor, it uses a slower, lower-effort setting. That lower range is not a verified 500 Elo, and none of the slider is a Chess.com, Lichess, or FIDE rating.
-- A separate, full-strength Stockfish analyst for the evaluation bar and move marks. It can mark a critical only move with `!` or a verified piece sacrifice with `!!`. The app assigns grades using its own [annotation policy](docs/ANNOTATION_POLICY.md).
+- A separate, full-strength Stockfish analyst for the evaluation bar and move marks. A move that clearly outperforms the alternatives can earn `!`, and a verified piece sacrifice can earn `!!`. The app assigns grades using its own [annotation policy](docs/ANNOTATION_POLICY.md).
 - Hints, short explanations, and “show me” lines. Trying a variation does not change the saved game.
 - Opening lessons: named lines, plans for both sides, and real example games with source links.
 - PGN import, plus browsing public games by opening. Lichess uses a public OAuth client and PKCE (no client secret in this repo). Chess.com uses its published player archives, without a sign-in.

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Chess} from 'chess.js';
-import {inspectTactic,tacticHint,tacticExplanation,tacticStepText} from '../src/tacticalEvidence';
+import {inspectTactic,tacticHint,tacticSummary,tacticExplanation,tacticStepText} from '../src/tacticalEvidence';
 import {groupVariation,formatPairs} from '../src/movePairs';
 import {arrowShape,squareCenter} from '../src/TacticOverlay';
 import {needsBlunderConfirmation,type MoveAssessment} from '../src/analysis';
@@ -40,6 +40,23 @@ test('quiet attacks on another piece explain the tempo sequence; an even exchang
   assert.doesNotMatch(explanation,/haven’t established|gained|free bishop/);
   assert.match(tacticStepText(facts,2,'w'),/attacks your queen on d3/);
   assert.match(tacticStepText(facts,5,'w'),/even exchange/);
+});
+
+test('a blocked sliding defense explains why an immediate capture wins a piece',()=>{
+  const beforeFen='6k1/8/n7/8/1N6/8/8/1RB4K w - - 0 1';
+  function evidence(san:string,recapture?:string) {
+    const board=new Chess(beforeFen),move=board.move(san),afterFen=board.fen();
+    const pv=[move.lan,board.move('Nxb4').lan];
+    if(recapture)pv.push(board.move(recapture).lan);
+    return inspectTactic({key:'synthetic',beforeFen,afterFen,mover:'w',move:move.lan,
+      best:{key:'synthetic root',fen:beforeFen,depth:20,terminal:false,lines:[{move:'c1g5',pv:['c1g5'],depth:20,score:{kind:'cp',value:0}}]},
+      played:{move:move.lan,pv,depth:20,score:{kind:'cp',value:-400}}})!;
+  }
+  const blocked=evidence('Bb2');
+  assert.deepEqual(blocked.consequences?.capture?.blockedDefender,{square:'b1',piece:'r'});
+  assert.match(tacticSummary(blocked,'w'),/Bb2 cuts off your rook on b1 from the knight on b4.*1\.\.\.Nxb4/);
+  assert.doesNotMatch(tacticHint(blocked,'w'),/Nxb4/);
+  assert.equal(evidence('Bg5','Rxb4').consequences?.capture?.blockedDefender,undefined);
 });
 
 test('variation pairs keep a leading Black reply and compact White/Black pairs with original ply targets',()=>{

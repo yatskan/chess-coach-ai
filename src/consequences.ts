@@ -7,6 +7,7 @@ const values:Record<PieceSymbol,number>={p:1,n:3,b:3,r:5,q:9,k:0};
 export interface MaterialConsequence {
   victim:PieceSymbol;origin:Square;square:Square;index:number;gain:number;
   movedPiece:boolean;abandonedDefender?:Square;
+  blockedDefender?:{square:Square;piece:PieceSymbol};
 }
 export interface SecuredPawn {
   square:Square;defender:Square;recapture:string;reply:string;extraPawn:boolean;
@@ -57,9 +58,19 @@ export function inspectConsequences(evidence:TacticEvidence,bestPv:readonly stri
         const equalRecapture=replyBoard.moves({verbose:true}).some(reply=>reply.to===step.to&&reply.captured&&
           balance(new Chess(reply.after),evidence.beneficiary)<=balance(new Chess(step.beforeFen),evidence.beneficiary));
         if(gain>0 && !equalRecapture) {
-          const consequence={victim:victim.piece,origin:victim.origin,square:step.to,index,gain,movedPiece,abandonedDefender};
+          let blockedDefender:MaterialConsequence['blockedDefender'];
+          if(index===0 && !movedPiece) {
+            // Remove just the new blocker to verify that it cuts an existing line of defense.
+            const open=new Chess(step.afterFen);
+            open.remove(evidence.to);
+            const defenders=replyBoard.attackers(step.to,evidence.mover);
+            const square=before.attackers(step.to,evidence.mover).find(square=>
+              square!==evidence.from && !defenders.includes(square) && open.attackers(step.to,evidence.mover).includes(square));
+            if(square)blockedDefender={square,piece:before.get(square)!.type};
+          }
+          const consequence={victim:victim.piece,origin:victim.origin,square:step.to,index,gain,movedPiece,abandonedDefender,blockedDefender};
           materialCaptures.push(consequence);
-          if(!result.capture || movedPiece || abandonedDefender)result.capture=consequence;
+          if(!result.capture || !result.capture.blockedDefender && (movedPiece || abandonedDefender))result.capture=consequence;
         }
       }
       if(step.captured==='p' && !victim)origins.delete(`${step.to[0]}${step.from[1]}` as Square);

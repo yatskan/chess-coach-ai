@@ -101,6 +101,15 @@ test('a critical only move earns ! with a matching legal runner-up and a clear o
   assert.equal(annotateMove(sample)?.symbol, '★');
 });
 
+test('a clearly stronger move can earn ! over an alternative that keeps some advantage', () => {
+  const position = 'rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq - 0 10';
+  const sample = positiveAssessment(new Chess(position), ['c3b5','e7b4','b3b4','f8b4'], 'g5f6', cp(449), cp(146));
+  assert.equal(annotateMove(sample)?.symbol, '!');
+  assert.match(annotateMove(sample)!.detail!, /stronger position than Bxf6/);
+  sample.best.lines[1].score = cp(300);
+  assert.equal(annotateMove(sample)?.symbol, '★');
+});
+
 test('!! needs a sound accepted sacrifice and competitive alternatives for either color', () => {
   const cases = [
     {fen:'r3k3/5p2/8/8/2B5/5N2/8/4K3 w - - 0 1',pv:['c4f7','e8f7','f3g5'],alt:'c4d3',sign:1},
@@ -114,6 +123,24 @@ test('!! needs a sound accepted sacrifice and competitive alternatives for eithe
     assert.equal(annotateMove(sample)?.symbol, '★');
     sample.best.lines[1].score = cp(110*sign);
     sample.best.lines[0].pv = [pv[0], 'a1a8'];
+    assert.equal(annotateMove(sample)?.symbol, '★');
+  }
+});
+
+test('a legal mating sacrifice earns !! over a winning non-mate alternative for either color', () => {
+  const positions = [
+    {fen:'4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',pv:['b3b8','d7b8','d1d8'],alt:'b3c3',quiet:'d1d7',winner:'w',sign:1},
+    {fen:'2kr4/ppp2ppp/1q6/4p3/4P1b1/4Q3/P2N1PPP/4KB1R b K - 0 16',pv:['b6b1','d2b1','d8d1'],alt:'b6c6',quiet:'d8d2',winner:'b',sign:-1},
+  ] as const;
+  for (const {fen,pv,alt,quiet,winner,sign} of positions) {
+    const mate: Score = {kind:'mate',winner,moves:2};
+    const sample = positiveAssessment(new Chess(fen), [...pv], alt, mate, cp(418*sign));
+    assert.equal(annotateMove(sample)?.symbol, '!!');
+    assert.match(annotateMove(sample)!.detail!, /Nxb[18] is forced\. Rd[18]# delivers mate/);
+    sample.best.lines[1].score = mate;
+    assert.equal(annotateMove(sample)?.symbol, '★');
+    sample.best.lines[1].score = cp(418*sign);
+    sample.best.lines[0].pv = [...pv.slice(0, 2), quiet];
     assert.equal(annotateMove(sample)?.symbol, '★');
   }
 });

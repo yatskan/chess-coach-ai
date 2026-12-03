@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';
-import {replay} from '../src/game';import {analysisKey,annotateMove,type MoveAssessment,type Observation} from '../src/analysis';import {parseProposals} from '../src/moveProposals';import {positionRequest} from '../src/positionCoach';import {refersToPlayedLine} from '../src/playedLineIntent';import {resolveRecordedLine,recordedPaths,recordedLineReply,guideReplyComparison} from '../src/recordedLine';import {RecordedLineCoach} from '../src/RecordedLineCoach';import {inspectTactic,tacticLead,tacticSummary,tacticExplanation,tacticHint} from '../src/tacticalEvidence';import type {Exploration} from '../src/exploration';
+import {replay} from '../src/game';import {analysisKey,annotateMove,type MoveAssessment,type Observation} from '../src/analysis';import {parseProposals} from '../src/moveProposals';import {positionRequest} from '../src/positionCoach';import {refersToPlayedLine} from '../src/playedLineIntent';import {resolveRecordedLine,recordedPaths,recordedLineReply,guideSimilarReplyNote} from '../src/recordedLine';import {RecordedLineCoach} from '../src/RecordedLineCoach';import {inspectTactic,tacticLead,tacticSummary,tacticExplanation,tacticHint} from '../src/tacticalEvidence';import type {Exploration} from '../src/exploration';
 // Independent legal geometry with quiet extra moves; no learner PGN is retained.
 const before=['h3','h6','e4','c5','Nf3','a6','d4'],position=[...before,'d5'],actual=[...position,'exd5','Qxd5'];
 function assessment(root:readonly string[],san:string,bestSan:string,pv:readonly string[],bestValue:number,playedValue:number):MoveAssessment{
@@ -28,11 +28,14 @@ test('a recapturable pawn is not advertised as an automatic material win, even w
  assert.match(tacticSummary(facts,'w'),/exd5 Qxd5.*Nc3/);assert.match(tacticExplanation(facts,'w'),/restores the material balance.*Nc3/);
  const board=replay(position);board.move('exd5');board.move('Qxd5');const move=board.move('Nc3');assert.equal(move.from,'b1');assert.ok(board.attackers('d5','w').includes('c3'));
 });
-test('a guide explicitly reconciles a fresh alternative with a star from an earlier root',()=>{
+test('optional guide details mention close replies without grading a different move from the game',()=>{
  const {first}=comparison(),root=first.best,shown=replay(position).move('dxc5'),observation:Observation={...root,lines:[root.lines[0],first.played]},moves=[...position,'dxc5'];
  const source=assessment(before,'d5','cxd4',['exd5','Nf6'],20,150),branch={teaching:{mode:'consequence',moves:position,assessment:source},variations:[{id:'main',role:'played',moves,start:position.length,label:'Played line'}],continuationProofs:[{moves,observation,assessment:{...first,key:analysisKey(moves),move:shown.lan,afterFen:shown.after,played:observation.lines[0]}}]} as Exploration;
  const earlier={...first,best:{...root,depth:16,lines:[{...first.played,depth:16}]},played:{...first.played,depth:16}};assert.equal(annotateMove(earlier)?.kind,'best');assert.equal(annotateMove(first),null);
- const text=guideReplyComparison(branch,actual)!;assert.match(text,/dxc5.*exd5 is also a strong reply/);assert.match(text,/same depth-20.*first choice.*not the only good move/);assert.equal(guideReplyComparison(branch,moves),undefined);assert.equal(guideReplyComparison({...branch,continuationProofs:[]},actual),undefined);
+ assert.equal(guideSimilarReplyNote(branch,actual),'White played exd5 in the game. dxc5 is another option of similar strength from that position.');
+ const proof=branch.continuationProofs![0],weaker={...first.played,score:{kind:'cp' as const,value:-250}};
+ assert.equal(guideSimilarReplyNote({...branch,continuationProofs:[{...proof,observation:{...observation,lines:[root.lines[0],weaker]}}]},actual),undefined);
+ assert.equal(guideSimilarReplyNote(branch,moves),undefined);assert.equal(guideSimilarReplyNote({...branch,continuationProofs:[]},actual),undefined);
 });
 test('incomplete or stale historical comparisons offer checking/retry without declaring recorded moves illegal',()=>{
  const {first,map}=comparison(),line=resolveRecordedLine(question,actual)!;map.set(first.key,{...first,key:'stale'});assert.match(recordedLineReply(line,map),/Checking exd5/);assert.doesNotMatch(recordedLineReply(line,map),/exd5 is also a strong choice/);

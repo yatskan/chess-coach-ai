@@ -25,7 +25,7 @@ import {WorkspaceDivider} from './WorkspaceDivider';
 import {BoardNavigation} from './BoardNavigation';
 import {EvaluationHistory} from './EvaluationHistory';
 import type {CSSProperties} from 'react';
-import {resolveRecordedLine,recordedPaths,guideReplyComparison,type RecordedLine} from './recordedLine';
+import {resolveRecordedLine,recordedPaths,guideSimilarReplyNote,type RecordedLine} from './recordedLine';
 import {RecordedLineCoach} from './RecordedLineCoach';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { type Color, type Square } from 'chess.js';
@@ -995,8 +995,10 @@ export function App() {
               return <article className="coach-message"><small>Analysis · {moveLabel(moves)}</small><p><CoachText text={text} moves={demo ? openedDemonstration(demo).moves:moves} variations={demo ? studyVariations(openedDemonstration(demo)):undefined} onReference={demo ? reference=>showCoachReference(demo,origin,reference):undefined}/></p>{demo && <DemonstrationButton label={demonstrationLabel(demo)} active={branch.origin===origin} onClick={()=>showDemonstration(demo,origin)}/>}</article>;
             })()}
             {branch?.source && !branch.openingGame && !branch.lineStudy?.course && !branch.lineStudy?.recorded && !exploringRecordedPosition && <article className="coach-message"><p>{branch.source.relation} We’re studying {branch.source.white} – {branch.source.black}. Step through a move, then ask why it was strong or where it went wrong.</p>{branch.source.url && <a className="study-source" href={branch.source.url} target="_blank" rel="noreferrer">Game source</a>}</article>}
-            {branch?.guideActive && !branch.openingGame && (()=>{const text=guideOverview(branch),active=branch.variations?.find(line=>line.id===branch.activeVariation);return <div ref={guideAnchor}>
-              <CoachGuide onRetry={()=>setExploration(current=>current ? {...current,verificationId:crypto.randomUUID(),variations:current.variations?.map(line=>line.check?.state==='unavailable' ? {...line,check:{...line.check,state:'checking'}}:line)}:current)} comparison={guideReplyComparison(branch,actualMoves)} title={branch.title} overview={text.overview} details={text.details} stepText={guideNarration(branch)} step={branch.cursor} total={branch.moves.length} moves={branch.moves} startPly={branch.start} variations={branch.variations ?? studyVariations(branch)} activeVariation={branch.activeVariation} onReference={navigateVariation} onNavigate={navigateAnalysis} onPrevious={()=>navigateAnalysis(Math.max(branch.start,branch.cursor-1))} onNext={()=>navigateAnalysis(branch.cursor+1)} onClose={returnToGame} onReveal={branch.teaching?.mode==='hint' && !!inspectTactic(branch.teaching.assessment) ? revealContinuation : undefined}
+            {branch?.guideActive && !branch.openingGame && (()=>{const text=guideOverview(branch),active=branch.variations?.find(line=>line.id===branch.activeVariation);
+              const details=[text.details,guideSimilarReplyNote(branch,actualMoves)].filter(Boolean).join('\n\n');
+              return <div ref={guideAnchor}>
+              <CoachGuide onRetry={()=>setExploration(current=>current ? {...current,verificationId:crypto.randomUUID(),variations:current.variations?.map(line=>line.check?.state==='unavailable' ? {...line,check:{...line.check,state:'checking'}}:line)}:current)} title={branch.title} overview={text.overview} details={details} stepText={guideNarration(branch)} step={branch.cursor} total={branch.moves.length} moves={branch.moves} startPly={branch.start} variations={branch.variations ?? studyVariations(branch)} activeVariation={branch.activeVariation} onReference={navigateVariation} onNavigate={navigateAnalysis} onPrevious={()=>navigateAnalysis(Math.max(branch.start,branch.cursor-1))} onNext={()=>navigateAnalysis(branch.cursor+1)} onClose={returnToGame} onReveal={branch.teaching?.mode==='hint' && !!inspectTactic(branch.teaching.assessment) ? revealContinuation : undefined}
                 onExtend={branch.replyLesson && active?.check?.state==='ready' && !replay(active.moves).isGameOver() ? ()=>setExploration(current=>current ? extendLine(current):current):undefined}
                 onExplore={branch.replyLesson && !chess.isGameOver() ? tryOtherGuideReplies:undefined}/>
             </div>;})()}

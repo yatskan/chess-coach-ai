@@ -1,4 +1,4 @@
-# Evaluation and move annotations — policy v7
+# Evaluation and move annotations — policy v8
 
 This retains the researched severity curve and changes category notation to the user-approved Chess.com meanings, with a separate conservative Miss detector and uniform circular board badges. Details and source links are in [ANNOTATION_RESEARCH.md](ANNOTATION_RESEARCH.md).
 
@@ -26,8 +26,8 @@ For ordinary cp scores, compute winning-chance loss from the mover's perspective
 | `?` | Mistake | At least 10 and below 15 points |
 | `×` | Miss | Misses a forced mate found by the independent root search (current supported subset) |
 | `?!` | Inaccuracy | At least 5 and below 10 points |
-| `!!` | Brilliant move | Verified competitive piece sacrifice |
-| `!` | Great move | Only move preserving a clear win or avoiding a loss |
+| `!!` | Brilliant move | Verified piece sacrifice in a competitive position or to force mate |
+| `!` | Great move | Only move preserving a clear win or avoiding a loss, or a substantial improvement over the next choice |
 | `★` (green) | Best move | First engine candidate, verified at the same root/depth/history gates |
 | no mark | Ordinary/unclassified | Below 5 points without being first choice, or insufficient evidence |
 
@@ -39,11 +39,11 @@ For newly allowing mate: if the best available prior mover-perspective cp was be
 
 ## Exceptional positive moves
 
-**Great (`!`)** requires the played move to be Stockfish’s first choice and the next-best legal move to have a matching depth of at least 16. In mover-perspective centipawns, the first choice must score at least +180 with the runner-up at +50 or lower, or score at least −40 with the runner-up at −200 or lower. The detector skips immediate mates, promotions and captures of pieces worth more than a pawn. Ordinary first choices keep the green star.
+**Great (`!`)** requires the played move to be Stockfish’s first choice and the next-best legal move to have a matching depth of at least 16. In mover-perspective centipawns, the first choice must score at least +180 with the runner-up at +50 or lower, or score at least −40 with the runner-up at −200 or lower. A first choice scoring at least −40 can also earn the mark when its centipawn score corresponds to at least 15 more winning-chance points than the runner-up on the same curve used above. The detector skips immediate mates, promotions and captures of pieces worth more than a pawn. Ordinary first choices keep the green star.
 
-**Brilliant (`!!`)** takes priority over Great. The same matching search must rank the move first and find the position at least equal after the offer. In the checked principal variation, the opponent accepts by taking the moved piece on its destination, and the sacrifice costs at least two points of material through the next move unless that move is checkmate. The mover may be ahead by at most two points of material before the offer, and the next-best move must score below +220. These thresholds are Chess Coach’s conservative policy. For example, an indirect sacrifice of another piece may still receive a star.
+**Brilliant (`!!`)** takes priority over Great. The same matching search must rank the move first. In the checked principal variation, the opponent accepts by taking the moved piece on its destination, and the sacrifice costs at least two points of material through the next move unless that move is checkmate. For a non-mating line, the first choice must score at least 0 centipawns, the mover may be ahead by at most two points of material before the offer, and the next-best move must score below +220. For a mating sacrifice, the next-best move must lack a proven mate for the mover and the entire line from the sacrifice must replay to checkmate at the reported distance. This can recognize a sacrifice even when another move retains a winning advantage. A sacrifice declined in the checked line or one that offers a different piece may still receive a star.
 
-The policy uses legal replay and engine results for both players. Desktop circles are 20×20px. Phone badges scale with board size. [Chess.com’s public description of Great and Brilliant moves](https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-etc)
+The policy uses legal replay and engine results for both players. The `!` and `!!` badges use white symbols on blue in the move list and on the board. Desktop board circles are 20×20px. Phone badges scale with board size. [Chess.com’s public description of Great and Brilliant moves](https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-etc)
 
 ## Book badges
 

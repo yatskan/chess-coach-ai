@@ -40,7 +40,7 @@ export function recordedLineReply(line:RecordedLine,assessments:ReadonlyMap<stri
  return parts.join('\n\n');
 }
 
-export function guideReplyComparison(branch:Exploration,actual:readonly string[]):string|undefined {
+export function guideSimilarReplyNote(branch:Exploration,actual:readonly string[]):string|undefined {
  const lesson=branch.teaching;if(lesson?.mode!=='consequence'||!lesson.moves.every((san,index)=>actual[index]===san))return;
  const ply=lesson.moves.length+1,played=actual[ply-1],main=branch.variations?.find(line=>line.role==='played'),shown=main?.moves[ply-1];
  if(!played||!shown||played===shown)return;
@@ -50,7 +50,9 @@ export function guideReplyComparison(branch:Exploration,actual:readonly string[]
  if(!candidate)return;
  const assessment:MoveAssessment={key:analysisKey(actual.slice(0,ply)),beforeFen:actualMove.before,afterFen:actualMove.after,mover:actualMove.color,move:actualMove.lan,best:proof.observation,played:candidate};
  if(!qualifiedAssessment(actual.slice(0,ply),assessment))return;
- const grade=annotateMove(assessment),best=proof.observation.lines[0];
- if(grade&&['inaccuracy','mistake','blunder','miss'].includes(grade.kind))return `This example starts with ${shown}; the current comparison calls ${played} ${grade.label==='Inaccuracy'?'an':'a'} ${grade.label.toLowerCase()}. Any earlier star belongs to that earlier search.`;
- return `This example starts with ${shown}, but your ${played} is also a strong reply. The same depth-${proof.observation.depth} check gives ${formatScore(best.score)} for ${shown} and ${formatScore(candidate.score)} for ${played} (White’s perspective). A star marks a search’s first choice, not the only good move.`;
+ const best=proof.observation.lines[0];
+ if(best.move!==replay(lesson.moves).move(shown).lan || best.score.kind!=='cp' || candidate.score.kind!=='cp' ||
+    Math.abs(best.score.value-candidate.score.value)>35)return;
+ const side=actualMove.color==='w' ? 'White':'Black';
+ return `${side} played ${played} in the game. ${shown} is another option of similar strength from that position.`;
 }
