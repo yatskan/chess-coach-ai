@@ -73,11 +73,11 @@ import { colorName, inspectTactic, pieceNames } from './tacticalEvidence';
 import {checkedPieceHint,pieceHintColor} from './pieceHint';
 import { RelatedGames } from './RelatedGames';
 import { useStudyGames } from './useStudyGames';
-import { resolveCoachTarget, moveLabel } from './coachTarget';
+import {comparedCoachRecommendation,resolveCoachTarget,moveLabel} from './coachTarget';
 import { coachDemonstration,openedDemonstration,demonstrationLabel,opponentReplyDemonstration, asksForRelated } from './coachDemonstration';
 import { explore, explorationMove, explorationSession,selectVariation,checkExploration,freePosition,editPosition,returnToPositionRoot,retryAttempt, type Exploration, type Demonstration } from './exploration';
 import {ContinuationBuilder,continuationKey,type ContinuationUpdate} from './continuations';
-import {asksForHint,asksForPieceHint,challengesRecommendation,asksForReason,wantsReplyContinuation} from './coachIntent';
+import {asksForBetterAlternative,asksForHint,asksForPieceHint,challengesRecommendation,asksForReason,wantsReplyContinuation} from './coachIntent';
 import {conversationLessonEvidence} from './lessonEvidence';
 import {studyVariations,referencePath,type MoveReference} from './variations';
 import type { RelatedGame } from './studyGames';
@@ -402,6 +402,7 @@ export function App() {
 
   function renderChat(item:(typeof chat)[number],inTimeline=false){
               const query=item.answerQuestion ?? item.question;
+              const historicalComparison=asksForBetterAlternative(query) || !!comparedCoachRecommendation(query);
               const viewedMoves=item.viewedMoves ?? item.moves,location=coachPositionContext(questionPosition(item));
               const attemptContext:AttemptContext|undefined=item.attempt ? {attempt:item.attempt,moves:viewedMoves,assessment:branchAnalysis.assessments.get(analysisKey(item.attempt.after)),observation:branchAnalysis.observations.get(analysisKey(viewedMoves)),lessonObservation:branchAnalysis.observations.get(analysisKey(item.attempt.root)),error:branchAnalysis.errors.get(analysisKey(item.attempt.after)),learning:item.learning}:undefined;
               const context={...contextFor(item.moves,item.scope),intent:item.opening?undefined:item.intent,explainMore:item.explainMore,learning:item.learning,attemptContext,viewed:{moves:viewedMoves,label:item.viewedLabel,observation:(item.scope==='analysis' ? branchAnalysis:gameAnalysis).observations.get(analysisKey(viewedMoves))}};
@@ -424,14 +425,14 @@ export function App() {
                 {more:!!item.explainMore,hint:asksForHint(query),imported:true,previousAnswer:item.previousTurn?.answer}) ??
                 (!item.moves.length ? 'Select a move to review.' : historicalEvidence.has(item.key) ? `The checked comparison doesn’t mark ${item.label} as an error.` :
                   hintError ? `I couldn’t complete the comparison for ${item.label}.` : `I’m checking ${item.label} and its stronger alternative…`) : undefined;
-              const reply= item.error ?? reviewReply ?? item.reply ?? (pieceReply || undefined) ?? hintReply ?? continuationReply ?? (item.related || item.proposal ? '' : branch?.openingGame ? gameStudyReply(branch,item.intent==='position'?viewedMoves:item.moves,historicalEvidence,query,item.explainMore,item.intent==='position'?context.viewed.observation:context.observation,item.previousTurn?.answer):branch?.lineStudy?.course ? openingReply({...branch,moves:[...viewedMoves],cursor:viewedMoves.length},bookData,historicalEvidence,query,item.previousTurn?.answer):candidateDiscussion ? studyReply({...branch!,moves:[...discussionMoves],cursor:discussionMoves.length,activeVariation:discussionLine?.id ?? branch!.activeVariation},branchAnalysis.observations,branchAnalysis.assessments,query):coachReply(context,query) || opportunity?.hint || '');
+              const reply= item.error ?? reviewReply ?? item.reply ?? (pieceReply || undefined) ?? hintReply ?? continuationReply ?? (item.related || item.proposal ? '' : historicalComparison ? coachReply(context,query):branch?.openingGame ? gameStudyReply(branch,item.intent==='position'?viewedMoves:item.moves,historicalEvidence,query,item.explainMore,item.intent==='position'?context.viewed.observation:context.observation,item.previousTurn?.answer):branch?.lineStudy?.course ? openingReply({...branch,moves:[...viewedMoves],cursor:viewedMoves.length},bookData,historicalEvidence,query,item.previousTurn?.answer):candidateDiscussion ? studyReply({...branch!,moves:[...discussionMoves],cursor:discussionMoves.length,activeVariation:discussionLine?.id ?? branch!.activeVariation},branchAnalysis.observations,branchAnalysis.assessments,query):coachReply(context,query) || opportunity?.hint || '');
               const demo= !item.recorded && !item.proposal && !item.error && !item.related && !item.intent && !item.reply && !item.pieceHint && !hintReply && !continuationReply && !positionMode && !branch?.openingGame ? coachDemonstration(context,query,reply) : null;
-              const studyReason=(item.moveReview || !!branch?.openingGame?.library && (asksForReason(query) || item.explainMore)) &&
+              const studyReason=(item.moveReview || !!branch?.openingGame?.library && (historicalComparison || asksForReason(query) || item.explainMore)) &&
                 !item.error && !item.reply && !item.proposal && !item.recorded && !item.related && !item.intent && !asksForHint(query);
               const comparison=studyReason ? recordedErrorLines(item.moves,historicalEvidence.get(item.key)):[];
               const opened=demo ? openedDemonstration(demo):null;
               const openingPlanQuestion=!!branch?.lineStudy?.course && asksForPlan(query);
-              const isManualReply=activeQuestion && !item.moveReview && !item.reply && !item.pieceHint && !item.error && !item.related && !item.proposal && !item.recorded && !item.replyContinuation && (!branch?.openingGame || studyReason) && (!branch?.lineStudy || openingPlanQuestion) && !item.opening && !item.attempt;
+              const isManualReply=activeQuestion && !historicalComparison && !item.moveReview && !item.reply && !item.pieceHint && !item.error && !item.related && !item.proposal && !item.recorded && !item.replyContinuation && (!branch?.openingGame || studyReason) && (!branch?.lineStudy || openingPlanQuestion) && !item.opening && !item.attempt;
               const guideLine=isManualReply && branch?.replyLesson && branch.variations?.find(line=>line.moves.length>=item.moves.length && item.moves.every((san,index)=>line.moves[index]===san));
               const guideFacts=branch && guideLine ? [item.moves.length,item.moves.length-1].filter(ply=>ply>guideLine.start).map(ply=>guideNarration({...branch,moves:guideLine.moves,cursor:ply,activeVariation:guideLine.id})):undefined;
               const modelRequest=isManualReply ? localCoachEvidence(context,query,location.label,reply,{hintOnly:!!hintReply || !!item.reply,previous:item.previousTurn,guideFacts}):undefined;
@@ -662,8 +663,9 @@ export function App() {
   function askCoach(question:string) {
     if(!game) return;
     const scope=branch ? 'analysis' : 'game';
+    const historicalComparison=asksForBetterAlternative(question) || !!comparedCoachRecommendation(question);
     const opening=branch?.lineStudy?.course;
-    if(branch && importedStudy && !opening && !asksForPieceHint(question)) {
+    if(branch && importedStudy && !historicalComparison && !opening && !asksForPieceHint(question)) {
       const previous=lastBranchQuestion?.moveReview ? lastBranchQuestion:undefined;
       const query=continuedReasonQuestion(question,previous?.answerQuestion ?? previous?.question);
       const target=recordedReasonTarget(query,branch,importedStudy.game.moves,previous?.moves);
@@ -680,7 +682,7 @@ export function App() {
       }
     }
     const gameOpening=branch?.openingGame?.library && course?.plans ? course:undefined;
-    const overview=gameOpening && !asksForHint(question) && !asksForReason(question) && !openingDepthQuestion(question)
+    const overview=gameOpening && !historicalComparison && !asksForHint(question) && !asksForReason(question) && !openingDepthQuestion(question)
       ? openingOverviewReply(gameOpening,gameOpening.routes[0],question):undefined;
     if(branch && (overview || opening?.routes[0].recorded && openingDepthQuestion(question) && !wantsMoreOpeningMoves(question))) {
       const previous=chat.filter(item=>item.gameId===game.id && item.sessionId===branch.id && item.studyId===conversationId && openingDepthQuestion(item.question))
@@ -690,7 +692,7 @@ export function App() {
       setChat(current=>[...current.slice(-99),{id:crypto.randomUUID(),gameId:game.id,sessionId:branch.id,studyId:conversationId,scope,key:analysisKey(moves),moves,question,label:(overview ? gameOpening:opening)!.name,intent:'position',related:false,reply}]);
       return;
     }
-    const inquiry=branch && guideInquiry(branch,question);
+    const inquiry=!historicalComparison && branch && guideInquiry(branch,question);
     if(branch && inquiry) {
       setChat(current=>[...current.slice(-99),{id:crypto.randomUUID(),gameId:game.id,sessionId:branch.id,studyId:conversationId,scope,key:analysisKey(inquiry.moves),moves:inquiry.moves,question,label:inquiry.label,related:false,reply:inquiry.reply}]);
       return;
@@ -747,8 +749,8 @@ export function App() {
     if(recorded){
       setChat(current=>[...current.slice(-99),{id:crypto.randomUUID(),gameId:game.id,sessionId:branch?.id ?? game.id,studyId:conversationId,scope,key:analysisKey(recorded.moves),moves:recorded.moves,viewedMoves:[...viewMoves],question,label:recorded.label,related:false,recorded}]);return;
     }
-    const discussingCandidates=candidateQuestion(branch,question);
-    const discussingOpening=!!branch?.lineStudy?.course && /\b(?:why|explain|idea|purpose|history|historical|opening|when|who)\b/i.test(question) && !/\b(?:thinking|considering|try|would|could)\b/i.test(question);
+    const discussingCandidates=!historicalComparison && candidateQuestion(branch,question);
+    const discussingOpening=!historicalComparison && !!branch?.lineStudy?.course && /\b(?:why|explain|idea|purpose|history|historical|opening|when|who)\b/i.test(question) && !/\b(?:thinking|considering|try|would|could)\b/i.test(question);
     const proposalBase=branch?.lineStudy && !branch.lineStudy.course && /\b(?:either|instead|alternative)\b/i.test(question) ? branch.lineStudy.root:viewMoves;
     let proposal=discussingCandidates || discussingOpening ? null:parseProposals(question,proposalBase,positionBrief(proposalBase,human).prompts[0]);
     if(branch?.lineStudy && proposal && !proposal.entries.some(entry=>entry.uci)) {
@@ -763,7 +765,7 @@ export function App() {
     const referencePaths=branch ? [...studyVariations(branch).flatMap(line=>[line.moves,line.sourceMoves ?? []]),...(branch.teaching ? [branch.teaching.moves]:[])]:[];
     const requested=positionRequest(question,viewMoves);
     const openingQuestion=requested?.intent!=='position'&&((!!openingView && openingPositionQuestion(openingView,question)) || (!!story && storyQuestion(question)));
-    const request=discussingOpening ? {intent:'position' as const,moves:[...viewMoves],label:'Opening discussion'}:discussingCandidates ? {intent:'position' as const,moves:[...viewMoves],label:'Candidate discussion'}:openingQuestion && requested?.intent!=='proposal' ? {intent:'position' as const,moves:[...viewMoves],label:`Opening · ${openingView?.title ?? openingJourney(viewMoves,bookData)?.family ?? 'Opening history'}`}:branch?.lineStudy && requested?.intent!=='proposal' && linePositionQuestion(question) ? {intent:'position' as const,moves:[...viewMoves],label:'This continuation'}:requested;
+    const request=historicalComparison ? undefined:discussingOpening ? {intent:'position' as const,moves:[...viewMoves],label:'Opening discussion'}:discussingCandidates ? {intent:'position' as const,moves:[...viewMoves],label:'Candidate discussion'}:openingQuestion && requested?.intent!=='proposal' ? {intent:'position' as const,moves:[...viewMoves],label:`Opening · ${openingView?.title ?? openingJourney(viewMoves,bookData)?.family ?? 'Opening history'}`}:branch?.lineStudy && requested?.intent!=='proposal' && linePositionQuestion(question) ? {intent:'position' as const,moves:[...viewMoves],label:'This continuation'}:requested;
     const action=learningRequest(question);
     const learning=positionMode ? learningFor(analysisKey(viewMoves),branch?.learning):undefined;
     const resolved=request ?? resolveCoachTarget(question,branch?.moves ?? actualMoves,branch?.source ? undefined:branch?.perspective ?? human,branch?.cursor ?? viewedPly,previous,referencePaths);

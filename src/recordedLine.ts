@@ -1,4 +1,6 @@
 import {refersToPlayedLine} from './playedLineIntent';
+import {asksForBetterAlternative} from './coachIntent';
+import {comparedCoachRecommendation} from './coachTarget';
 import {replay} from './game';
 import {analysisKey,annotateMove,formatScore,type MoveAssessment} from './analysis';
 import {qualifiedAssessment} from './analysisQueue';
@@ -9,7 +11,7 @@ import type {Exploration} from './exploration';
 export interface RecordedLine {moves:string[];start:number;label:string;error?:string}
 const plain=(san:string)=>san.replace(/[+#?!]/g,'');
 export function resolveRecordedLine(question:string,record:readonly string[]):RecordedLine|null {
- if(!refersToPlayedLine(question))return null;
+ if(!refersToPlayedLine(question) || asksForBetterAlternative(question) || comparedCoachRecommendation(question))return null;
  const clean=question.replace(/[*`_]/g,'').split(/\b(?:compared (?:with|to)|versus|rather than|instead of)\b/i)[0];
  const tokens=[...clean.matchAll(/(?<!\w)(?:(\d+)\s*(\.{1,3}|…)\s*)?(O-O(?:-O)?[+#]?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)(?!\w)/g)];
  if(!tokens.length)return null;

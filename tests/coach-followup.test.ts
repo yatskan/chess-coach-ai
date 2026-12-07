@@ -14,6 +14,8 @@ import {CoachVariations} from '../src/CoachVariations';
 import {resolveCoachTarget} from '../src/coachTarget';
 import {positionRequest} from '../src/positionCoach';
 import {matchesCheckingPawnTypo,guideInquiry} from '../src/guideInquiry';
+import {parseProposals} from '../src/moveProposals';
+import {resolveRecordedLine} from '../src/recordedLine';
 
 function comparison() {
   const moves=['e4'],beforeFen=replay([]).fen();
@@ -110,6 +112,47 @@ test('a retreat exposes a bishop exchange and the requested alternative explains
   assert.equal(asksForSolution('What would have been better? Just a hint.'),false);
   assert.doesNotMatch(coachReply(context,'Why was Nh2 a blunder? Just a hint.'),/d4|Bxe2 Qxe2/);
   assert.doesNotMatch(coachReply({...context,assessment:{...assessment,played:{...assessment.played,pv:['f3h2','c6d4']}}},why),/trade bishops on e2/);
+});
+
+test('an alternative to a named historical move is answered from before that move',()=>{
+  const before=['e4','d5','exd5','Qxd5','Nc3','Qe5+'];
+  const moves=[...before,'Be2'],live=[...moves,'Nf6'],beforeFen=replay(before).fen();
+  const assessment:MoveAssessment={key:moves.join(' '),beforeFen,afterFen:replay(moves).fen(),mover:'w',move:'f1e2',
+    best:{key:before.join(' '),fen:beforeFen,depth:20,terminal:false,lines:[{move:'d1e2',pv:['d1e2','e5e2','f1e2'],depth:20,score:{kind:'cp',value:170}}]},
+    played:{move:'f1e2',pv:['f1e2'],depth:20,score:{kind:'cp',value:60}}};
+  const context={moves,assessment,human:'w' as const,book:null};
+  for(const question of ['What would have been a better move for White instead of 4.**Be2**?', 'What should White have played instead of 4.Be2?', 'In my game, what was the better alternative to 4.Be2?']) {
+    assert.equal(parseProposals(question,live),null);
+    assert.equal(resolveRecordedLine(question,live),null);
+    assert.equal(positionRequest(question,live),undefined);
+    assert.deepEqual(resolveCoachTarget(question,live,'w').moves,moves);
+    assert.match(coachReply(context,question),/4\.Qe2.*blocks the check.*queen trade.*Qxe2\+.*Bxe2.*develops/);
+    const demo=coachDemonstration(context,question)!;
+    assert.equal(demonstrationLabel(demo),'Compare the stronger move');
+    assert.deepEqual(demo.moves.slice(0,7),[...before,'Qe2']);
+  }
+  assert.deepEqual(resolveCoachTarget('What should Black have played instead?',live,'w',live.length,moves).moves,live);
+  assert.ok(resolveCoachTarget('What would have been better than 5.Be2?',live,'w').error);
+  assert.equal(asksForSolution('What should White have played instead of 4.Be2? Just a hint.'),false);
+  assert.equal(parseProposals('Could I have played Qe2 instead of Be2?',before)!.entries[0].san,'Qe2');
+});
+
+test('a follow-up contrasting earlier advice with a later move explains the later board',()=>{
+  const before=['d4','Nf6','e3','e5','d5','c6','Nc3','Bd6','h3','Bb4'];
+  const moves=[...before,'Qe2'],live=[...moves,'Nxd5'],beforeFen=replay(before).fen();
+  const assessment:MoveAssessment={key:moves.join(' '),beforeFen,afterFen:replay(moves).fen(),mover:'w',move:'d1e2',
+    best:{key:before.join(' '),fen:beforeFen,depth:20,terminal:false,lines:[{move:'d5c6',pv:['d5c6'],depth:20,score:{kind:'cp',value:186}}]},
+    played:{move:'d1e2',pv:['d1e2','f6d5'],depth:20,score:{kind:'cp',value:25}}};
+  const context={moves,assessment,human:'w' as const,book:null};
+  for(const question of ["You said you'd play 5.**Qe2**. Now that I played 6.**Qe2**, why is it a mistake?", 'Why was 6.Qe2 a mistake when you recommended 5.Qe2?']) {
+    assert.deepEqual(resolveCoachTarget(question,live,'w').moves,moves);
+    assert.equal(parseProposals(question,live),null);
+    assert.equal(positionRequest(question,live),undefined);
+    assert.match(coachReply(context,question),/5\.Qe2.*knight on c3 could recapture on d5.*5\.\.\.Bb4.*king on e1.*6\.\.\.Nxd5 wins the pawn/);
+    assert.doesNotMatch(coachReply(context,`${question} Just a hint.`),/6\.\.\.Nxd5 wins the pawn/);
+  }
+  assert.match(resolveCoachTarget('You said 5.Qe2. Now why was 7.Qe2 a mistake?',live,'w').error!,/7\.Qe2/);
+  assert.equal(resolveCoachTarget('Why was 5.h3 followed by 6.Qe2?',live,'w').label,'5.h3');
 });
 
 test('a displayed checking pawn move can clarify a typo only when the typed move is illegal',()=>{

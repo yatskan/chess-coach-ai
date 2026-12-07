@@ -1,5 +1,5 @@
 export function asksForBetterAlternative(question:string):boolean {
-  return /\bwhat (?:would have been (?:better|a better (?:move|alternative))|was a better move|(?:could|should) i have played instead)\b/i.test(question);
+  return /\bwhat (?:would have been (?:better|(?:a|the) better (?:move|alternative|reply))|was (?:a|the) better (?:move|alternative|reply)|(?:could|should) (?:i|we|white|black|the computer) have played instead)\b/i.test(question);
 }
 
 export function asksForPieceHint(question:string):boolean {

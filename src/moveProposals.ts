@@ -1,4 +1,6 @@
 import {refersToPlayedLine} from './playedLineIntent';
+import {asksForBetterAlternative} from './coachIntent';
+import {comparedCoachRecommendation} from './coachTarget';
 import type {PieceSymbol,Square} from 'chess.js';
 import {replay} from './game';
 import {analysisKey,annotateMove,formatScore,type MoveAssessment} from './analysis';
@@ -17,7 +19,7 @@ function captureTargetMentions(text:string):{target:Square;phrase:string}[] {
   return [...text.matchAll(captures)].map(match=>({target:match[1].toLowerCase() as Square,phrase:match[0]}));
 }
 export function parseProposals(question:string,moves:readonly string[],focusQuestion=''):ProposalDiscussion|null {
-  if(refersToPlayedLine(question))return null;
+  if(asksForBetterAlternative(question) || refersToPlayedLine(question) || comparedCoachRecommendation(question))return null;
   const text=question.replace(/[*`_]/g,''),targets=captureTargetMentions(text);
   const notation=targets.reduce((remaining,{phrase})=>remaining.replace(phrase,' '),text);
   const mentioned=[...notation.matchAll(tokens)].map(match=>match[0].replace(/\s+/g,'')).filter(token=>!targets.length || !/^[a-h][1-8]$/.test(token));

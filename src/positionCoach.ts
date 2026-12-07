@@ -1,5 +1,6 @@
 import {asksAboutCurrentPosition,asksForPlan} from './positionIntent';
 import {asksForBetterAlternative} from './coachIntent';
+import {comparedCoachRecommendation} from './coachTarget';
 import {revealedAttack,materialPositionText,kingPawnBlockade,exposedKingPlans} from './positionPlan';
 import {coachPositionContext} from './coachPositionContext';
 import {refersToPlayedLine} from './playedLineIntent';
@@ -28,7 +29,17 @@ function capturesFrom(board:Chess,square:Square,color:Color) {
 export function candidateIdea(moves:readonly string[],uci:string):string|undefined {
   const before=replay(moves),board=replay(moves),move=board.move(uci);
   const owner=side(move.color),opponent=side(other(move.color));
-  if(before.isCheck())return move.captured ? `${move.san} captures the ${names[move.captured]} while answering the check.`:move.piece==='k' ? `${move.san} moves the king out of check.`:`${move.san} answers the check by blocking the attack on the king.`;
+  if(before.isCheck()) {
+    if(move.captured)return `${move.san} captures the ${names[move.captured]} while answering the check.`;
+    if(move.piece==='k')return `${move.san} moves the king out of check.`;
+    if(move.piece==='q') {
+      const trade=board.moves({verbose:true}).find(reply=>reply.to===move.to && reply.piece==='q' && reply.captured==='q');
+      const bishop=trade && new Chess(trade.after).moves({verbose:true}).find(reply=>
+        reply.to===move.to && reply.captured==='q' && reply.piece==='b' && reply.from[1]===(move.color==='w' ? '1':'8'));
+      if(trade && bishop)return `${move.san} blocks the check and offers a queen trade. If ${opponent} plays ${trade.san}, ${bishop.san} recaptures and develops the bishop.`;
+    }
+    return `${move.san} answers the check by blocking the attack on the king.`;
+  }
   if(move.captured)return `${move.san} takes ${opponent}’s ${names[move.captured]} on ${move.to}${board.isCheck() ? ' with check':''}.`;
   if(board.isCheck())return `${move.san} gives check, so ${opponent} must answer the attack on the king.`;
   if(move.isKingsideCastle() || move.isQueensideCastle())return `${move.san} moves the king off the e-file and brings the rook toward the central files.`;
@@ -113,7 +124,7 @@ export function positionReply(moves:readonly string[],human?:Color,observation?:
 }
 export interface PositionRequest {intent:'position'|'proposal';moves:string[];label:string}
 export function positionRequest(question:string,moves:readonly string[]):PositionRequest|undefined {
-  if(refersToPlayedLine(question) || asksForBetterAlternative(question))return undefined;
+  if(refersToPlayedLine(question) || asksForBetterAlternative(question) || comparedCoachRecommendation(question))return undefined;
   const clean=question.replace(/[*`_]/g,''),board=replay(moves),number=Number(board.fen().split(' ')[5]);
   if(/\b(?:was|were|played|last move|you said)\b/i.test(clean) && !/\b(?:thinking|considering|would|could|should|can I)\b/i.test(clean))return undefined;
   const proposed=/(?:\bwhy(?: not)?|\bwhat (?:about|if)|\bconsider(?:ing)?|\bplay(?:ing)?|\btry|\bidea (?:of|behind)|\bthink(?:ing)? (?:of|about))\s+(?:(\d+)(\.{1,3}|…)\s*)?([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|O-O(?:-O)?)(?!\w)/i.exec(clean) ?? /^(?:(\d+)(\.{1,3}|…)\s*)?([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|O-O(?:-O)?)(?=\s|$|[?!.,])/.exec(clean);

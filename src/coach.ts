@@ -5,6 +5,7 @@ import {criticalMoment} from './criticalMoments';
 import { Chess, type Color } from 'chess.js';
 import { annotateMove, analysisKey, formatScore, winPercent, type MoveAssessment, type Observation } from './analysis';
 import { replay } from './game';
+import {comparedCoachRecommendation,moveLabel} from './coachTarget';
 import { bookMoves, type BookData } from './openings';
 import { numberedLine, openingLesson } from './openingLessons';
 import { asksForBetterAlternative,asksForSolution,asksForConsequence,asksForReason,asksForHint,challengesAssessment,challengesRecommendation,mentionsMaterialEdge } from './coachIntent';
@@ -17,6 +18,7 @@ import {formatErrorComment} from './errorComment';
 import {positionReply,positionRequest,candidateIdea,positionBrief} from './positionCoach';
 import {storyQuestion,type PositionStory} from './positionStory';
 import {materialPositionText} from './positionPlan';
+import {compareRecommendedMove} from './recommendationComparison';
 
 export type CoachMode = 'none' | 'light' | 'heavy';
 export interface CoachContext {
@@ -265,7 +267,12 @@ export function coachReply(context: CoachContext, question: string): string {
       annotation.kind==='great' && candidateIdea(context.moves.slice(0,-1),last.lan)].filter(Boolean).join(' ');
   }
   const factualQuestion=!asksForHint(question) && !asksForReason(question) && /\b(?:eval|evaluation|score|opening|theory|book|what piece moved)\b/i.test(question);
-  if(context.analyzingPosition && !context.offeredLine && !factualQuestion && !asksForBetterAlternative(question))return positionReply(context.moves,context.human,context.observation,question,context.learning);
+  const recommendation=comparedCoachRecommendation(question);
+  if(recommendation && !asksForHint(question) && grade && assessment) {
+    const comparison=compareRecommendedMove(context.moves,assessment,recommendation);
+    if(comparison)return comparison;
+  }
+  if(context.analyzingPosition && !context.offeredLine && !factualQuestion && !recommendation && !asksForBetterAlternative(question))return positionReply(context.moves,context.human,context.observation,question,context.learning);
   if(context.offeredLine && challengesRecommendation(question)) {
     if(!assessment)return 'That conflicts with the continuation I showed. I need to recheck it before recommending it again.';
     const best=assessment.best.lines[0],replacement=best.move ? replay(context.moves.slice(0,-1)).move(best.move).san:null;
@@ -283,6 +290,15 @@ export function coachReply(context: CoachContext, question: string): string {
     if(explanation?.alternative)return explanation.alternative;
     const best = assessment.best.lines[0];
     const line = legalLine(assessment.beforeFen, best?.pv ?? [],1);
+    if(asksForBetterAlternative(question)) {
+      if(!line || !best?.move || best.move!==best.pv[0] || best.depth!==assessment.best.depth || assessment.best.fen!==assessment.beforeFen)
+        return `I couldn’t verify an alternative to ${moveLabel(context.moves)}.`;
+      if(best.move===assessment.move)return `${moveLabel(context.moves)} was the strongest move I found in that position.`;
+      const before=context.moves.slice(0,-1);
+      const alternative=moveLabel([...before,line]);
+      const idea=candidateIdea(before,best.move);
+      return `I’d play ${alternative} instead of ${last!.san}.${idea ? ` It ${idea.slice(line.length+1)}`:''}`;
+    }
     const after=replay(context.moves);let mate='';
     try {const reply=after.move(assessment.played.pv[1]);if(after.isCheckmate())mate=` After the played move, ${reply.san} is checkmate.`;}catch { /* No verified mate reply. */ }
     return `Before this move, the first choice was ${line || 'not available'}.${mate} Show me checks the continuation before recommending its moves.`;
